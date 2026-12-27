@@ -1348,6 +1348,7 @@ async function run() {
     await pg.clock.runFor(500);
     check(await pg.locator('#tmhelp').isHidden(), 'Escape closes the page');
     check((await steps()) > held, 'the flight goes on after the page closes');
+    await pg.locator('#pause').click();
     await pg.locator('#coach-skip').click();
     check((await state('flight')) === 'true', 'skipping the flight card marks it read in this tab');
     const before = await pg.evaluate(() => ({ ...window.rrView.snapshot }));
