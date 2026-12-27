@@ -67,6 +67,7 @@ make && ./time-rider          # interactive
 ./time-rider --sky docs       # the sky at rest and at 0.9 c as docs/sky.svg
 ./time-rider --twins          # the twin paradox: set cruise speed (w/s) and coast (c/x), read both ages
 ./time-rider --thomas         # Thomas precession: orbit speed (w/s), the spin's direction after each turn
+./time-rider --collisions     # w/s incoming speed, a/d observer boost, Space smash, r reset, q quit
 make test && make plots             # unit tests and docs/*.svg
 docker build -t time-rider .  # same, reproducibly
 make web && make play               # browser observatory at http://localhost:4217 (needs emcc)
