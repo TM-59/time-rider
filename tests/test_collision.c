@@ -33,16 +33,18 @@ static void test_textbook_collision(void)
 static void test_frame_invariance(void)
 {
     const double speeds[] = {-0.9, -0.6, 0.0, 0.6, 0.9};
+    const int count = (int)(sizeof speeds / sizeof speeds[0]);
+    enum { BOOST_LIMIT = 19 };
     int compared = 0;
     double worst = 0.0;
-    for (int i = 0; i < 5; i++) {
-        for (int j = 0; j < 5; j++) {
+    for (int i = 0; i < count; i++) {
+        for (int j = 0; j < count; j++) {
             double u = speeds[i], v = speeds[j];
             /* Independent scalar-product formula in the input frame. */
             double want =
                 sqrt(64.0 + 9.0 + 48.0 * (1.0 - u * v) / sqrt((1.0 - u * u) * (1.0 - v * v)));
             Collision rest = collision_pair(8.0, u, 3.0, v, 0.0);
-            for (int b = -19; b <= 19; b++) {
+            for (int b = -BOOST_LIMIT; b <= BOOST_LIMIT; b++) {
                 Collision c = collision_pair(8.0, u, 3.0, v, b / 20.0);
                 double error = fabs(c.mass - want);
                 CHECK(c.ok && error <= 1e-12, "u %g v %g boost %g: M %.17g, theory %.17g", u, v,
@@ -59,7 +61,9 @@ static void test_frame_invariance(void)
             }
         }
     }
-    CHECK(compared == 975, "compared %d frames, want 975", compared);
+    int expected_count = count * count * (2 * BOOST_LIMIT + 1);
+    CHECK(compared > 0 && compared == expected_count, "compared %d frames, want %d", compared,
+          expected_count);
     printf("collision: %d frame comparisons, worst absolute mass error %.3g\n", compared, worst);
 }
 
@@ -78,13 +82,13 @@ static void test_comoving_and_fixed_target(void)
 static void test_invalid_inputs(void)
 {
     const double invalid[] = {-INFINITY, -1.0, 1.0, INFINITY, NAN};
-    for (int i = 0; i < 5; i++) {
+    for (size_t i = 0; i < sizeof invalid / sizeof invalid[0]; i++) {
         CHECK(!collision_pair(1.0, invalid[i], 1.0, 0.0, 0.0).ok, "bad v1 accepted");
         CHECK(!collision_pair(1.0, 0.0, 1.0, invalid[i], 0.0).ok, "bad v2 accepted");
         CHECK(!collision_pair(1.0, 0.0, 1.0, 0.0, invalid[i]).ok, "bad boost accepted");
     }
     const double masses[] = {0.0, -1.0, INFINITY, NAN};
-    for (int i = 0; i < 4; i++) {
+    for (size_t i = 0; i < sizeof masses / sizeof masses[0]; i++) {
         CHECK(!collision_pair(masses[i], 0.0, 1.0, 0.0, 0.0).ok, "bad m1 accepted");
         CHECK(!collision_pair(1.0, 0.0, masses[i], 0.0, 0.0).ok, "bad m2 accepted");
     }
