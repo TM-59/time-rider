@@ -3,11 +3,14 @@
  * same model (src/relativity.c) and browser adapter (src/rider.c) the program uses; nothing here
  * changes them. */
 #include "../src/aberration.h"
+#include "../src/bell.h"
+#include "../src/collision.h"
 #include "../src/orbit.h"
 #include "../src/relativity.h"
 #include "../src/rider.h"
 #include "../src/schwarzschild.h"
 #include "../src/skyview.h"
+#include "../src/starlight.h"
 #include "../src/svg.h"
 #include "../src/thomas.h"
 #include "../src/twin.h"
@@ -1608,6 +1611,117 @@ static void fig_thomas(void)
          2);
 }
 
+/* S40: boost the textbook pair independently, then measure the norm of its sum. */
+static void fig_collision(void)
+{
+    int n = 0;
+    for (int b = -19; b <= 19; b++, n++) {
+        Collision c = collision_pair(8.0, 0.6, 8.0, -0.6, b / 20.0);
+        xs[n] = (float)(b / 20.0);
+        ya[n] = (float)c.total_energy;
+        yb[n] = (float)c.mass;
+    }
+    Series s[] = {{"total E", ya, "#1f77b4"}, {"system M", yb, "#d62728"}};
+    plot("collision-boost.svg", "Two masses of 8 at +/-0.6 c: mass is frame invariant",
+         "observer boost [c]", "energy or mass [c = 1]", n, s, 2);
+    Collision c = collision_pair(8.0, 0.6, 8.0, -0.6, 0.6);
+    value("collision-mass", "system mass at observer boost 0.6 c (theory 20)", c.mass, 20.0);
+    value("collision-energy", "total energy at observer boost 0.6 c (theory 25)", c.total_energy,
+          25.0);
+    value("collision-momentum", "total momentum at observer boost 0.6 c (theory -15)",
+          c.total_momentum, -15.0);
+}
+
+static void fig_bell(void)
+{
+    static float launch[61], tied[61], ships[61], rigid[61];
+    const BellPair pair = {1.0, 0.5, 2000};
+    BellShip rear = {1.0, 0.0, 0.0, 0.0}, front = {1.0, 0.0, 0.5, 0.0};
+    BellShip gentle = {bell_rigid(&pair), 0.0, 0.5, 0.0};
+    for (int k = 0; k <= 60; k++) {
+        xs[k] = (float)rear.t;
+        launch[k] = (float)(front.x - rear.x);
+        tied[k] = (float)bell_string(&pair, rear.t);
+        ships[k] = (float)bell_distance((const BellShip[]){rear, front});
+        rigid[k] = (float)bell_distance((const BellShip[]){rear, gentle});
+        if (k == 40) {
+            value("bell-strain", "strain of the string at t = 2 (theory gamma - 1)",
+                  bell_string(&pair, rear.t) / 0.5 - 1.0, sqrt(5.0) - 1.0);
+            value("bell-ships", "distance of the ships at t = 2 in the frame of the rear one",
+                  bell_distance((const BellShip[]){rear, front}),
+                  0.5 * sqrt(5.0) + sqrt(2.0) - 1.0);
+        }
+        for (int step = 0; step < 5; step++) {
+            bell_fly(&rear, 0.01);
+            bell_fly(&front, 0.01);
+            bell_fly(&gentle, 0.01);
+        }
+    }
+    Series lengths[] = {{"distance in the launch frame", launch, "#7f7f7f"},
+                        {"rest length of the string", tied, "#d62728"},
+                        {"distance for the rear ship", ships, "#1f77b4"},
+                        {"the same with a weaker front engine", rigid, "#2ca02c"}};
+    plot("bell-lengths.svg", "Two ships with a = 1, half a unit apart", "launch-frame time",
+         "length", 61, lengths, 4);
+
+    static float flown[20], formula[20];
+    for (int k = 0; k < 20; k++) {
+        double strain = 0.05 * (k + 1), g = 1.0 + strain;
+        xs[k] = (float)strain;
+        flown[k] = (float)bell_break(&(BellPair){1.0, 0.5, 400}, strain);
+        formula[k] = (float)sqrt(g * g - 1.0);
+    }
+    Series breaks[] = {{"flown", flown, "#1f77b4"},
+                       {"sqrt((1 + s)^2 - 1) / a", formula, "#d62728"}};
+    plot("bell-break.svg", "When the string snaps", "strain s that the string stands",
+         "time of the break", 20, breaks, 2);
+    value("bell-break", "time at which a string that stands 20 % breaks", bell_break(&pair, 0.2),
+          sqrt(0.44));
+}
+
+static void fig_starlight(void)
+{
+    static float ladder[90], clocks[90], weak[90];
+    for (int k = 0; k < 90; k++) {
+        const StarlightClimb climb = {1.0, 2.2 + 0.2 * k, 1e9, 20000};
+        xs[k] = (float)climb.from;
+        ladder[k] = (float)starlight_redshift(&climb);
+        clocks[k] = (float)starlight_clocks(&climb);
+        weak[k] = (float)starlight_weak(&climb);
+    }
+    Series shifts[] = {{"floor by floor", ladder, "#1f77b4"},
+                       {"ratio of the clocks", clocks, "#d62728"},
+                       {"M/r", weak, "#7f7f7f"}};
+    plot("redshift.svg", "Redshift far away of light from the radius r", "r [M]", "z", 90, shifts,
+         3);
+    const StarlightClimb sun = {1.4766, 695700.0, 1.495979e8, 20000}, deep = {1.0, 3.0, 1e9, 20000};
+    value("redshift-sun", "redshift from the surface of the Sun to the Earth (theory M/r1 - M/r2)",
+          starlight_redshift(&sun), starlight_weak(&sun));
+    value("redshift-3", "redshift from 3 M to far away (theory sqrt 3 - 1)",
+          starlight_redshift(&deep), sqrt(3.0) - 1.0);
+
+    static StarlightPoint points[2];
+    static float followed[40], two[40], one[40];
+    for (int k = 0; k < 40; k++) {
+        double b = 10.0 * pow(1.15, k), bend = 0.0;
+        if (starlight_ray(&(StarlightBeam){1.0, b, 1000.0 * b, b}, points, 2, &bend) < 0) {
+            exit(1);
+        }
+        xs[k] = (float)log10(b);
+        followed[k] = (float)(bend * b / 4.0);
+        two[k] = (float)(1.0 + 15.0 * PI6 / 16.0 / b);
+        one[k] = 1.0F;
+    }
+    Series bends[] = {{"ray followed", followed, "#1f77b4"},
+                      {"with the next term, 15 pi M / 16 b", two, "#d62728"},
+                      {"4M/b", one, "#7f7f7f"}};
+    plot("starlight-bend.svg", "Deflection of a ray over 4M/b", "log10 of b [M]",
+         "deflection b / 4M", 40, bends, 3);
+    double bend = 0.0;
+    (void)starlight_ray(&(StarlightBeam){1.0, 1e4, 1e7, 1e4}, points, 2, &bend);
+    value("starlight-bend", "deflection of a ray aimed at 10000 M (theory 4M/b)", bend, 4e-4);
+}
+
 int main(int argc, char **argv)
 {
     (void)snprintf(dir, sizeof dir, "%s", argc > 1 ? argv[1] : "docs/theory/figures");
@@ -1653,6 +1767,9 @@ int main(int argc, char **argv)
     val_sky_adapter();
     fig_twins();
     fig_thomas();
+    fig_collision();
+    fig_bell();
+    fig_starlight();
     write_table();
     int bad = ferror(values) != 0;
     if (fclose(values) != 0 || bad) {
