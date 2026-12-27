@@ -1333,6 +1333,22 @@ async function run() {
         (await state('flight')) === 'false',
       'how to play lists five lessons with their steps, free flight not read yet',
     );
+    // The How to play page stops a running flight and gives it back when it closes.
+    const steps = () => pg.evaluate(() => window.rrView.snapshot.steps);
+    await pg.keyboard.down('w');
+    await pg.clock.runFor(300);
+    await pg.keyboard.up('w');
+    await pg.locator('#help').click();
+    check(await pg.locator('#tmhelp').isVisible(), 'How to play opens the page');
+    check((await pg.locator('#tmhelp svg').count()) === 5, 'the page shows one picture per step');
+    const held = await steps();
+    await pg.clock.runFor(1000);
+    check((await steps()) === held, 'the rocket waits while the page is open');
+    await pg.keyboard.press('Escape');
+    await pg.clock.runFor(500);
+    check(await pg.locator('#tmhelp').isHidden(), 'Escape closes the page');
+    check((await steps()) > held, 'the flight goes on after the page closes');
+    await pg.locator('#pause').click();
     await pg.locator('#coach-skip').click();
     check((await state('flight')) === 'true', 'skipping the flight card marks it read in this tab');
     const before = await pg.evaluate(() => ({ ...window.rrView.snapshot }));
@@ -1356,7 +1372,7 @@ async function run() {
     );
     await pg.locator('#lang').click();
     check(
-      (await pg.locator('#htp-title').textContent()) === '遊び方' &&
+      (await pg.locator('#htp-title').textContent()) === '手順の札' &&
         (await pg.locator('.htp-lesson[data-lesson="sky"] .htp-again').textContent()) ===
           'もう一度練習',
       'how to play reads in Japanese',
@@ -1409,11 +1425,11 @@ async function run() {
   );
   await mobile.setViewportSize({ width: 390, height: 844 });
   await mobile.clock.runFor(100);
-  for (const el of await mobile.locator('button').all()) {
+  for (const el of await mobile.locator('button:visible').all()) {
     const rect = await boxOf(el);
     check(rect.width >= 44 && rect.height >= 44, 'buttons have 44px touch target');
   }
-  for (const sel of ['a.brand', 'a.about-link']) {
+  for (const sel of ['a.brand', 'a.about-link', '#help-scene']) {
     const box = await mobile.locator(sel).boundingBox();
     check(
       box && box.width >= 44 && box.height >= 44,
@@ -1544,7 +1560,7 @@ async function run() {
       `landscape buttons have 44px touch target (${await el.getAttribute('id')} ${rect.width}x${rect.height})`,
     );
   }
-  for (const sel of ['a.brand', 'a.about-link']) {
+  for (const sel of ['a.brand', 'a.about-link', '#help']) {
     const box = await mobile.locator(sel).boundingBox();
     check(
       box && box.width >= 44 && box.height >= 44,

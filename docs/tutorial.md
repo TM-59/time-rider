@@ -57,12 +57,12 @@ A short card with a blue frame shows for 6 s, once (for this tab).
 ## Skip and read
 
 - "Skip" on a card marks that onboarding as read. Finishing (or skipping) free flight moves on to the 1 g demo onboarding.
-- A new tab or a reload starts from the beginning (not saved). The how-to page and practising again are in the section below (B5 #110).
+- A new tab or a reload starts from the beginning (not saved). The list of cards and practising again are in the section below (B5 #110).
 - walkThrough in `make smoke` goes through every step with real input (W, S, R, P, clicks) and checks skip and a new tab.
 
-## How-to page and practising again (B5 #110)
+## Step-by-step cards and practising again (B5 #110)
 
-"How to play" below the observation notes lists the 5 onboardings (free flight, the 1 g demo, The Long Echo, the black hole, the window view).
+"Step-by-step cards" below the observation notes lists the 5 onboardings (free flight, the 1 g demo, The Long Echo, the black hole, the window view).
 For each it shows the name, the steps (the text of `web/lessons.mjs`, in the page language), whether it was read in this tab, and "Practise again".
 
 | State                                       | Expected                                                                                                                                                                                                                                       |

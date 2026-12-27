@@ -63,6 +63,12 @@ It has the terminal version, CSV/SVG/GIF output, and a browser spacetime-diagram
 - Heavy scenes (dust, Kestrel, silence) are dark still panels and show no arrival banner (`[quiet]` and the smoke).
 - Story playback controls (#20): there are 0 time-driven story scenes (a scene waits until a choice is pressed; the bar, the demo and the clock run on game time). A PR that adds a time-driven scene must add skip, 2x fast-forward, 0.5x slow motion, pause and resume at the same time.
 
+## How to play
+
+- How to play is in the top bar and above the spacetime diagram. `web/help.js` draws the page: it is a copy of the shared file, so do not edit it. The words and pictures are in `web/help_text.mjs` (Japanese and English). Flights and orbits wait while the page is open.
+- `make help-check` compares the page's numbers and button names with `src/courier.c`, `web/i18n.mjs` and `web/story.mjs`. When a control, a limit or a label changes, change the page in the same PR.
+- The step-by-step cards at the end of the page list the onboarding lessons; the how-to-play page links to them.
+
 ## BGM (2026-11-27, issue #25)
 
 - Only the browser version has BGM. `cue()` in `web/bgm.mjs` picks the track from the screen: manual flight, the 1 g demo, the black hole and the window view = drift (the base ballad); The Long Echo legs = leg (the battle role, pulse, 0.4x while paused); scenes = story (0.7x, 0.4x in heavy scenes); Home = home. All instrumental. The terminal version, GIF and CSV/SVG are silent.
