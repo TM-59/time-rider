@@ -6,12 +6,14 @@
 #include <time.h>
 #include <unistd.h>
 
+#include "bell.h"
 #include "collision.h"
 #include "gif.h"
 #include "orbit.h"
 #include "relativity.h"
 #include "render.h"
 #include "skyview.h"
+#include "starlight.h"
 #include "svg.h"
 #include "thomas.h"
 #include "twin.h"
@@ -551,6 +553,208 @@ static int collision_view(void)
     }
 }
 
+/* Keys one by one and an empty screen until the program ends. Returns 0, or -1. */
+static int raw_screen(void)
+{
+    tcgetattr(STDIN_FILENO, &saved);
+    struct termios raw = saved;
+    raw.c_lflag &= ~((tcflag_t)ICANON | (tcflag_t)ECHO);
+    raw.c_cc[VMIN] = 0;
+    raw.c_cc[VTIME] = 0;
+    tcsetattr(STDIN_FILENO, TCSANOW, &raw);
+    if (atexit(restore)) {
+        restore();
+        return -1;
+    }
+    (void)fputs("\033[2J\033[?25l", stdout);
+    return 0;
+}
+
+static void end_frame(void)
+{
+    struct timespec tick = {0, 100 * 1000000L};
+    (void)fflush(stdout);
+    nanosleep(&tick, NULL);
+}
+
+#define BELL_COLS 78
+
+/* The pair flown for `ticks` twentieths; the string stands the strain `percent` / 100. */
+typedef struct {
+    int ticks, percent, rigid;
+} BellView;
+
+static void bell_frame(BellView view, const char *eol)
+{
+    const BellPair pair = {1.0, 0.5, 400};
+    BellShip rear = {1.0, 0.0, 0.0, 0.0};
+    BellShip front = {view.rigid ? bell_rigid(&pair) : 1.0, 0.0, 0.5, 0.0};
+    for (int k = 0; k < 5 * view.ticks; k++) {
+        bell_fly(&rear, 0.01);
+        bell_fly(&front, 0.01);
+    }
+    double gap = front.x - rear.x, apart = bell_distance((const BellShip[]){rear, front});
+    double stretched = view.rigid ? apart : bell_string(&pair, rear.t);
+    int broken = stretched > 0.5 * (1.0 + view.percent / 100.0);
+    /* Forty columns to a unit of length, the rear ship at the third column. */
+    char line[BELL_COLS + 1];
+    memset(line, ' ', BELL_COLS);
+    line[BELL_COLS] = '\0';
+    int nose = 3 + (int)lround(40.0 * gap);
+    for (int c = 4; c < nose; c++) {
+        int torn = broken && c > nose / 2 - 2 && c < nose / 2 + 4;
+        line[c] = torn ? ' ' : '-';
+    }
+    line[2] = '=';
+    line[3] = '>';
+    line[nose] = '=';
+    line[nose + 1] = '>';
+    printf("in the launch frame, moving along with the pair%s%s%s", eol, line, eol);
+    printf("t %.2f   speed %.4f c   gamma %.4f   distance %.4f%s", rear.t,
+           rear.celerity / sqrt(1.0 + rear.celerity * rear.celerity),
+           sqrt(1.0 + rear.celerity * rear.celerity), gap, eol);
+    printf("distance in the frame of the rear ship %.4f%s", apart, eol);
+    printf("string at rest %.4f, strain %.1f %%, it stands %d %%: %s%s", stretched,
+           fabs(100.0 * (stretched / 0.5 - 1.0)), view.percent, broken ? "SNAPPED" : "holds", eol);
+    printf("front engine: %s%s", view.rigid ? "2/3 of the rear one, rigid pair" : "the same", eol);
+}
+
+/* Bell's spaceships (handbook S41). Without a terminal it prints the pair before and after the
+ * break and the rigid pair. */
+static int bell_view(void)
+{
+    if (!isatty(STDIN_FILENO)) {
+        bell_frame((BellView){10, 20, 0}, "\n");
+        bell_frame((BellView){30, 20, 0}, "\n");
+        bell_frame((BellView){30, 20, 1}, "\n");
+        return 0;
+    }
+    if (raw_screen() != 0) {
+        return 1;
+    }
+    BellView view = {0, 20, 0};
+    for (;;) {
+        char key;
+        while (read(STDIN_FILENO, &key, 1) == 1) {
+            if (key == 'q') {
+                return 0;
+            }
+            if (key == 'w' && view.percent < 200) {
+                view.percent += 5;
+            }
+            if (key == 's' && view.percent > 5) {
+                view.percent -= 5;
+            }
+            if (key == 'e') {
+                view.rigid = !view.rigid;
+                view.ticks = 0;
+            }
+            if (key == ' ') {
+                view.ticks = 0;
+            }
+        }
+        (void)fputs("\033[H", stdout);
+        bell_frame(view, "\033[K\n");
+        puts("w/s stronger / weaker string   e weaker front engine   Space start again   q "
+             "quit\033[K");
+        end_frame();
+        if (view.ticks < 80) {
+            view.ticks++;
+        }
+    }
+}
+
+#define LIGHT_COLS 78
+#define LIGHT_ROWS 21
+#define LIGHT_POINTS 4000
+
+/* A star of radius 10 and a ray aimed at `aim`; mass in tenths. A column is one unit wide, a row
+ * two high. */
+typedef struct {
+    int tenths, aim;
+} LightView;
+
+static void light_frame(LightView view, const char *eol)
+{
+    int aim = view.aim, middle = LIGHT_ROWS / 2;
+    static StarlightPoint points[LIGHT_POINTS];
+    char rows[LIGHT_ROWS][LIGHT_COLS + 1];
+    double mass = 0.1 * view.tenths, bend = 0.0;
+    for (int r = 0; r < LIGHT_ROWS; r++) {
+        double y = 2.0 * (middle - r);
+        for (int c = 0; c < LIGHT_COLS; c++) {
+            double x = c - 0.5 * LIGHT_COLS + 0.5;
+            char empty = r == middle - aim / 2 ? '.' : ' ';
+            rows[r][c] = hypot(x, y) <= 10.0 ? '#' : empty;
+        }
+        rows[r][LIGHT_COLS] = '\0';
+    }
+    const StarlightBeam beam = {mass, aim, 1000.0 * aim, 0.5};
+    int used = starlight_ray(&beam, points, LIGHT_POINTS, &bend);
+    int hit = 0;
+    for (int k = 0; k < used && !hit; k++) {
+        int c = (int)floor(points[k].x + 0.5 * LIGHT_COLS);
+        int r = middle - (int)lround(0.5 * points[k].y);
+        hit = hypot(points[k].x, points[k].y) < 10.0;
+        if (!hit && c >= 0 && c < LIGHT_COLS && r >= 0 && r < LIGHT_ROWS) {
+            rows[r][c] = '*';
+        }
+    }
+    for (int r = 0; r < LIGHT_ROWS; r++) {
+        printf("%s%s", rows[r], eol);
+    }
+    const StarlightClimb climb = {mass, 10.0, 1e6, 2000};
+    printf("star: radius 10, M = %.1f   ray aimed at b = %d%s", mass, aim, eol);
+    if (hit) {
+        printf("the ray hits the star%s", eol);
+    } else {
+        printf("bent by %.3f degrees   4M/b = %.3f degrees%s",
+               bend * 180.0 / 3.14159265358979323846,
+               4.0 * mass / aim * 180.0 / 3.14159265358979323846, eol);
+    }
+    printf("light from its surface arrives reddened by z = %.4f   GM/(rc^2) = %.4f%s",
+           starlight_redshift(&climb), starlight_weak(&climb), eol);
+}
+
+/* A ray past a heavy star (handbook S42 and S24). Without a terminal it prints a light and a heavy
+ * star. */
+static int light_view(void)
+{
+    if (!isatty(STDIN_FILENO)) {
+        light_frame((LightView){1, 14}, "\n");
+        light_frame((LightView){12, 14}, "\n");
+        return 0;
+    }
+    if (raw_screen() != 0) {
+        return 1;
+    }
+    int tenths = 8, aim = 14;
+    for (;;) {
+        char key;
+        while (read(STDIN_FILENO, &key, 1) == 1) {
+            if (key == 'q') {
+                return 0;
+            }
+            if (key == 'w' && tenths < 30) {
+                tenths++;
+            }
+            if (key == 's' && tenths > 0) {
+                tenths--;
+            }
+            if (key == 'd' && aim < 20) {
+                aim += 2;
+            }
+            if (key == 'a' && aim > 10) {
+                aim -= 2;
+            }
+        }
+        (void)fputs("\033[H", stdout);
+        light_frame((LightView){tenths, aim}, "\033[K\n");
+        puts("w/s heavier / lighter star   d/a aim farther out / closer   q quit\033[K");
+        end_frame();
+    }
+}
+
 int main(int argc, char **argv)
 {
     if (argc > 1 && strcmp(argv[1], "--headless") == 0) {
@@ -570,6 +774,12 @@ int main(int argc, char **argv)
     }
     if (argc > 1 && strcmp(argv[1], "--collisions") == 0) {
         return collision_view();
+    }
+    if (argc > 1 && strcmp(argv[1], "--bell") == 0) {
+        return bell_view();
+    }
+    if (argc > 1 && strcmp(argv[1], "--starlight") == 0) {
+        return light_view();
     }
     if (argc > 1 && strcmp(argv[1], "--twins") == 0) {
         return twins_view();
