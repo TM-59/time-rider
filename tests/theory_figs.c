@@ -3,6 +3,7 @@
  * same model (src/relativity.c) and browser adapter (src/rider.c) the program uses; nothing here
  * changes them. */
 #include "../src/aberration.h"
+#include "../src/collision.h"
 #include "../src/orbit.h"
 #include "../src/relativity.h"
 #include "../src/rider.h"
@@ -1608,6 +1609,27 @@ static void fig_thomas(void)
          2);
 }
 
+/* S40: boost the textbook pair independently, then measure the norm of its sum. */
+static void fig_collision(void)
+{
+    int n = 0;
+    for (int b = -19; b <= 19; b++, n++) {
+        Collision c = collision_pair(8.0, 0.6, 8.0, -0.6, b / 20.0);
+        xs[n] = (float)(b / 20.0);
+        ya[n] = (float)c.total_energy;
+        yb[n] = (float)c.mass;
+    }
+    Series s[] = {{"total E", ya, "#1f77b4"}, {"system M", yb, "#d62728"}};
+    plot("collision-boost.svg", "Two masses of 8 at +/-0.6 c: mass is frame invariant",
+         "observer boost [c]", "energy or mass [c = 1]", n, s, 2);
+    Collision c = collision_pair(8.0, 0.6, 8.0, -0.6, 0.6);
+    value("collision-mass", "system mass at observer boost 0.6 c (theory 20)", c.mass, 20.0);
+    value("collision-energy", "total energy at observer boost 0.6 c (theory 25)", c.total_energy,
+          25.0);
+    value("collision-momentum", "total momentum at observer boost 0.6 c (theory -15)",
+          c.total_momentum, -15.0);
+}
+
 int main(int argc, char **argv)
 {
     (void)snprintf(dir, sizeof dir, "%s", argc > 1 ? argv[1] : "docs/theory/figures");
@@ -1653,6 +1675,7 @@ int main(int argc, char **argv)
     val_sky_adapter();
     fig_twins();
     fig_thomas();
+    fig_collision();
     write_table();
     int bad = ferror(values) != 0;
     if (fclose(values) != 0 || bad) {
