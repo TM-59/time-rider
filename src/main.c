@@ -478,7 +478,7 @@ static int thomas_view(void)
 }
 
 /* S40: the same isolated collision before and after impact, seen in a boosted frame. */
-static void collision_frame(double speed, double boost, int smashed, const char *eol)
+static void collision_frame(double speed, double boost, const char *eol, int smashed)
 {
     Collision c = collision_pair(8.0, speed, 8.0, -speed, boost);
     if (!c.ok) {
@@ -501,8 +501,8 @@ static void collision_frame(double speed, double boost, int smashed, const char 
 static int collision_view(void)
 {
     if (!isatty(STDIN_FILENO)) {
-        collision_frame(0.6, 0.0, 0, "\n");
-        collision_frame(0.6, 0.6, 1, "\n");
+        collision_frame(0.6, 0.0, "\n", 0);
+        collision_frame(0.6, 0.6, "\n", 1);
         return 0;
     }
     tcgetattr(STDIN_FILENO, &saved);
@@ -544,7 +544,7 @@ static int collision_view(void)
             }
         }
         (void)fputs("\033[H", stdout);
-        collision_frame(speed / 20.0, boost / 20.0, smashed, "\033[K\n");
+        collision_frame(speed / 20.0, boost / 20.0, "\033[K\n", smashed);
         puts("w/s incoming speed   a/d observer boost   Space smash   r reset   q quit\033[K");
         (void)fflush(stdout);
         nanosleep(&tick, NULL);
