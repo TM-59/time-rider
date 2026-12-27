@@ -6,8 +6,10 @@
 
 **Statement.** In units $c = 1$, two particles have $E_i = m_i\gamma_i$ and $p_i = E_i v_i$. Their system mass is
 
-$$M^2 = (E_1 + E_2)^2 - (p_1 + p_2)^2
-= m_1^2 + m_2^2 + 2m_1m_2\gamma_1\gamma_2(1-v_1v_2).$$
+$$
+M^2 = (E_1 + E_2)^2 - (p_1 + p_2)^2
+= m_1^2 + m_2^2 + 2m_1m_2\gamma_1\gamma_2(1-v_1v_2).
+$$
 
 Every inertial observer obtains the same $M$. If the particles stick together without radiation, the outgoing particle has this mass and velocity $V = (p_1+p_2)/(E_1+E_2)$. In the centre-of-momentum frame $M = E_1+E_2$; relative kinetic energy becomes internal energy, so $M$ can exceed $m_1+m_2$ even before impact.
 

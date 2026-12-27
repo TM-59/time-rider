@@ -39,14 +39,14 @@ static void test_frame_invariance(void)
         for (int j = 0; j < 5; j++) {
             double u = speeds[i], v = speeds[j];
             /* Independent scalar-product formula in the input frame. */
-            double want = sqrt(64.0 + 9.0 + 48.0 * (1.0 - u * v) /
-                                                   sqrt((1.0 - u * u) * (1.0 - v * v)));
+            double want =
+                sqrt(64.0 + 9.0 + 48.0 * (1.0 - u * v) / sqrt((1.0 - u * u) * (1.0 - v * v)));
             Collision rest = collision_pair(8.0, u, 3.0, v, 0.0);
             for (int b = -19; b <= 19; b++) {
                 Collision c = collision_pair(8.0, u, 3.0, v, b / 20.0);
                 double error = fabs(c.mass - want);
-                CHECK(c.ok && error <= 1e-12, "u %g v %g boost %g: M %.17g, theory %.17g", u,
-                      v, b / 20.0, c.mass, want);
+                CHECK(c.ok && error <= 1e-12, "u %g v %g boost %g: M %.17g, theory %.17g", u, v,
+                      b / 20.0, c.mass, want);
                 CHECK(fabs(c.mass - rest.mass) <= 1e-12, "frame changed M by %.17g",
                       c.mass - rest.mass);
                 /* Reconstruct the outgoing particle independently: no energy or momentum lost. */

@@ -490,8 +490,9 @@ static void collision_frame(double speed, double boost, int smashed, const char 
     printf("Incoming 2: E %12.8f  p %+12.8f%s", c.energy[1], c.momentum[1], eol);
     printf("Total:      E %12.8f  p %+12.8f%s", c.total_energy, c.total_momentum, eol);
     printf("System M = sqrt(E^2 - p^2) = %.12f (before AND after)%s", c.mass, eol);
-    printf("%s%s", smashed ? "After impact: one composite; all energy retained." :
-                                 "Before impact: two particles; press Space to smash.",
+    printf("%s%s",
+           smashed ? "After impact: one composite; all energy retained."
+                   : "Before impact: two particles; press Space to smash.",
            eol);
     printf("%sMass %.8f  velocity %+.8f c  internal energy above 16: %.8f%s",
            smashed ? "Outgoing: " : "Predicted outgoing: ", c.mass, c.velocity, c.mass - 16.0, eol);
