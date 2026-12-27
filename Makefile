@@ -12,7 +12,7 @@ POSIX   := -D_POSIX_C_SOURCE=200809L
 GEO     := src/schwarzschild.c src/orbit.c
 GEO_H   := src/schwarzschild.h src/orbit.h
 
-.PHONY: all test bench story story-check web play smoke plots clean theory-figs theory-check
+.PHONY: all test bench story story-check web play smoke help-check plots clean theory-figs theory-check
 all: time-rider
 
 time-rider: $(SRC) src/main.c
@@ -87,7 +87,7 @@ bench: test_rider test_schwarzschild test_aberration
 
 # Browser observatory: the same C model compiled to WebAssembly (local only, needs emsdk).
 web: dist/physics.mjs
-	cp web/index.html web/style.css web/app.mjs web/story.mjs web/orbits.mjs web/sky.mjs web/bgm.mjs web/i18n.mjs web/reach.mjs web/hud.mjs web/coach.mjs web/lessons.mjs web/icons.mjs dist/
+	cp web/index.html web/style.css web/app.mjs web/story.mjs web/orbits.mjs web/sky.mjs web/bgm.mjs web/i18n.mjs web/reach.mjs web/hud.mjs web/coach.mjs web/lessons.mjs web/icons.mjs web/help.js web/help_text.mjs dist/
 	mkdir -p dist/bgm dist/art
 	cp web/bgm/* dist/bgm/
 	cp assets/art/* dist/art/
@@ -102,7 +102,11 @@ dist/physics.mjs: src/relativity.c src/rider.c src/relativity.h src/rider.h src/
 play: web
 	$(PYTHON) -m http.server $(PORT) --bind 127.0.0.1 --directory dist
 
-smoke: web bench time-rider
+# Compares the how-to-play page's numbers and button names with the sources.
+help-check:
+	node scripts/help-check.cjs
+
+smoke: web bench time-rider help-check
 	node scripts/smoke.cjs
 
 # Regenerates the CSV and the SVG charts shown in the README.
