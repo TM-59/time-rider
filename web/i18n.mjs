@@ -26,8 +26,9 @@ export const OBS = {
     pause: 'Pause',
     resume: 'Resume',
     home: 'Back to Earth',
-    // B5 (#110): the how-to-play page.
-    htpTitle: 'How to play',
+    // B5 (#110): the list of step-by-step cards.
+    howto: 'How to play',
+    htpTitle: 'Step-by-step cards',
     htpNote:
       'Each panel teaches its controls the first time you open it, one at a time. What you have read is kept for this tab only (nothing is saved); “Practise again” runs a lesson once more and changes nothing in the trip, the orbit or the sky.',
     htpFlight: 'Free flight',
@@ -268,7 +269,8 @@ export const OBS = {
     pause: '一時停止',
     resume: '再開',
     home: '地球に戻る',
-    htpTitle: '遊び方',
+    howto: '遊び方',
+    htpTitle: '手順の札',
     htpNote:
       '各区画は初めて開いた時に、操作を 1 つずつ教える。読んだかはこのタブの間だけ覚える(保存しない)。「もう一度練習」はその導入をもう一度出し、旅・軌道・空の数値は何も変えない。',
     htpFlight: '自由飛行',
