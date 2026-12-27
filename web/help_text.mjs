@@ -44,7 +44,7 @@ export const text = {
     ],
     lose: [
       'ゲームオーバーは無い。助けられた回数が「救助」に残る。',
-      '目標を行き過ぎるか、1 つの区間に 9 年より長くかかると、船が迎えに来て止めてくれる。そこから続ける。',
+      '目標を大きく行き過ぎると、船が迎えに来て止めてくれる。1 つの区間に 9 年より長くかかった時も同じ。そこから続ける。',
       '燃料が無くなると漂う。待てば救助が来て、燃料をくれる。',
       '何も保存しない。頁を閉じると最初からになる。',
     ],
@@ -81,7 +81,7 @@ export const text = {
     ],
     lose: [
       'There is no game over. Each time you are helped is counted under Rescues.',
-      'Fly far past the marker, or take longer than 9 years on one leg, and a tug comes to stop you. You go on from there.',
+      'Fly far past the marker and a tug comes to stop you. So does taking longer than 9 years on one leg. You go on from there.',
       'Without fuel you drift. Wait, and a rescue brings some.',
       'Nothing is saved. Closing the page starts the trip over.',
     ],
