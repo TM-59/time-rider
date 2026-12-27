@@ -1,5 +1,6 @@
 /* Light climbing out of the field of a star and passing it (handbook S42 and S24). Expectations and
- * tolerances are fixed before the model is written; every comparison is written so that NaN fails. */
+ * tolerances are fixed before the model is written; every comparison is written so that NaN fails.
+ */
 #include <math.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -31,7 +32,8 @@ static void test_ladder_is_the_clocks(void)
     }
 }
 
-/* The weak formula misses z by the order M/r: exactly z = x + 3 x^2 / 2 with x = M/r to infinity. */
+/* The weak formula misses z by the order M/r: exactly z = x + 3 x^2 / 2 with x = M/r to infinity.
+ */
 static void test_weak_field(void)
 {
     const double radii[] = {100.0, 1000.0, 1e5};
@@ -42,7 +44,8 @@ static void test_weak_field(void)
         CHECK(fabs(z / weak - 1.0) <= 2.0 / radii[i]);
         CHECK(z > weak);
     }
-    /* The Sun: M = 1.4766 km, R = 695700 km; seen from the Earth 2.113e-6, like a speed of 0.633 km/s. */
+    /* The Sun: M = 1.4766 km, R = 695700 km; seen from the Earth 2.113e-6, like a speed of 0.633
+     * km/s. */
     const StarlightClimb sun = {1.4766, 695700.0, 1.495979e8, 20000};
     CHECK(fabs(starlight_redshift(&sun) * 299792.458 / 0.633 - 1.0) <= 0.005);
 }
@@ -79,7 +82,8 @@ static void test_bending(void)
 
 static void test_refusals(void)
 {
-    const StarlightClimb good = {1.0, 3.0, 5.0, 100}, hole = {1.0, 2.0, 5.0, 100}, none = {1.0, 3.0, 5.0, 0};
+    const StarlightClimb good = {1.0, 3.0, 5.0, 100}, hole = {1.0, 2.0, 5.0, 100},
+                         none = {1.0, 3.0, 5.0, 0};
     double bend = 0.0;
     StarlightPoint point;
     const StarlightBeam beam = {1.0, 50.0, 40.0, 1.0}, back = {1.0, -50.0, 400.0, 1.0};
