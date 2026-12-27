@@ -6,6 +6,7 @@
 #include <time.h>
 #include <unistd.h>
 
+#include "collision.h"
 #include "gif.h"
 #include "orbit.h"
 #include "relativity.h"
@@ -476,6 +477,80 @@ static int thomas_view(void)
     }
 }
 
+/* S40: the same isolated collision before and after impact, seen in a boosted frame. */
+static void collision_frame(double speed, double boost, const char *eol, int smashed)
+{
+    Collision c = collision_pair(8.0, speed, 8.0, -speed, boost);
+    if (!c.ok) {
+        return;
+    }
+    printf("Inelastic collision: two masses of 8, input velocities +/- %.2f c%s", speed, eol);
+    printf("Observer boost %+.2f c (relative to the input frame)%s", boost, eol);
+    printf("Incoming 1: E %12.8f  p %+12.8f%s", c.energy[0], c.momentum[0], eol);
+    printf("Incoming 2: E %12.8f  p %+12.8f%s", c.energy[1], c.momentum[1], eol);
+    printf("Total:      E %12.8f  p %+12.8f%s", c.total_energy, c.total_momentum, eol);
+    printf("System M = sqrt(E^2 - p^2) = %.12f (before AND after)%s", c.mass, eol);
+    printf("%s%s",
+           smashed ? "After impact: one composite; all energy retained."
+                   : "Before impact: two particles; press Space to smash.",
+           eol);
+    printf("%sMass %.8f  velocity %+.8f c  internal energy above 16: %.8f%s",
+           smashed ? "Outgoing: " : "Predicted outgoing: ", c.mass, c.velocity, c.mass - 16.0, eol);
+}
+
+static int collision_view(void)
+{
+    if (!isatty(STDIN_FILENO)) {
+        collision_frame(0.6, 0.0, "\n", 0);
+        collision_frame(0.6, 0.6, "\n", 1);
+        return 0;
+    }
+    tcgetattr(STDIN_FILENO, &saved);
+    struct termios raw = saved;
+    raw.c_lflag &= ~((tcflag_t)ICANON | (tcflag_t)ECHO);
+    raw.c_cc[VMIN] = 0;
+    raw.c_cc[VTIME] = 0;
+    tcsetattr(STDIN_FILENO, TCSANOW, &raw);
+    if (atexit(restore)) {
+        restore();
+        return 1;
+    }
+    (void)fputs("\033[2J\033[?25l", stdout);
+    int speed = 12, boost = 0, smashed = 0; /* twentieths of c, bounded away from light speed */
+    struct timespec tick = {0, 100 * 1000000L};
+    for (;;) {
+        char key;
+        while (read(STDIN_FILENO, &key, 1) == 1) {
+            if (key == 'q') {
+                return 0;
+            }
+            if (key == 'w' && speed < 19) {
+                speed++;
+            }
+            if (key == 's' && speed > 1) {
+                speed--;
+            }
+            if (key == 'd' && boost < 19) {
+                boost++;
+            }
+            if (key == 'a' && boost > -19) {
+                boost--;
+            }
+            if (key == ' ') {
+                smashed = 1;
+            }
+            if (key == 'r') {
+                smashed = 0;
+            }
+        }
+        (void)fputs("\033[H", stdout);
+        collision_frame(speed / 20.0, boost / 20.0, "\033[K\n", smashed);
+        puts("w/s incoming speed   a/d observer boost   Space smash   r reset   q quit\033[K");
+        (void)fflush(stdout);
+        nanosleep(&tick, NULL);
+    }
+}
+
 int main(int argc, char **argv)
 {
     if (argc > 1 && strcmp(argv[1], "--headless") == 0) {
@@ -492,6 +567,9 @@ int main(int argc, char **argv)
     }
     if (argc > 1 && strcmp(argv[1], "--thomas") == 0) {
         return thomas_view();
+    }
+    if (argc > 1 && strcmp(argv[1], "--collisions") == 0) {
+        return collision_view();
     }
     if (argc > 1 && strcmp(argv[1], "--twins") == 0) {
         return twins_view();

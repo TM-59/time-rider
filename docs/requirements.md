@@ -40,3 +40,10 @@ Tests: `test_thomas`.
 The story layer: Burn is `rocket_step` at 1 g bit for bit, scene order, every scene number, heavy scenes without a banner,
 each choice trades one outcome for another, and the representative `docs/narrative/` rows byte for byte.
 Tests: `test_courier`, `story_bench --check`.
+
+## REQ-collisions
+
+Invariant mass in a perfectly inelastic collision (`src/collision.c`): textbook values M = 20, E = 25 and p = -15,
+and 975 input-velocity/observer-boost combinations agree with the independent scalar-product formula within 1e-12
+absolute mass error. Comoving masses add, a fixed-target pair has M = sqrt(288), and outgoing four-momentum is conserved.
+Tests: `test_collision`.
