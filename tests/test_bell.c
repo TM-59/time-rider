@@ -1,5 +1,5 @@
-/* Bell's spaceships (handbook S41) against closed forms. Expectations and tolerances are fixed before the
- * model is written; every comparison is written so that NaN fails. */
+/* Bell's spaceships (handbook S41) against closed forms. Expectations and tolerances are fixed
+ * before the model is written; every comparison is written so that NaN fails. */
 #include <math.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -62,7 +62,8 @@ static void test_string_stretches_by_gamma(void)
         double strain = bell_string(&fine, t) / 0.5 - 1.0;
         CHECK(fabs(strain / (gamma - 1.0) - 1.0) <= 0.005);
         /* What is left comes from the finite pieces and halves with them. */
-        double left = bell_string(&coarse, t) / 0.5 - gamma, half = bell_string(&fine, t) / 0.5 - gamma;
+        double left = bell_string(&coarse, t) / 0.5 - gamma,
+               half = bell_string(&fine, t) / 0.5 - gamma;
         CHECK(fabs(left / half / 2.0 - 1.0) <= 0.02);
         (void)printf("t %.1f: strain %.6f, gamma - 1 = %.6f\n", t, strain, gamma - 1.0);
     }
@@ -74,7 +75,8 @@ static void test_break_time(void)
     const double strains[] = {0.05, 0.2, 1.0};
     for (int i = 0; i < 3; i++) {
         double g = 1.0 + strains[i], t = bell_break(&pair, strains[i]);
-        (void)printf("strain %.2f: breaks at %.6f, sqrt(g^2 - 1) = %.6f\n", strains[i], t, sqrt(g * g - 1.0));
+        (void)printf("strain %.2f: breaks at %.6f, sqrt(g^2 - 1) = %.6f\n", strains[i], t,
+                     sqrt(g * g - 1.0));
         CHECK(fabs(t / sqrt(g * g - 1.0) - 1.0) <= 0.005);
     }
 }
@@ -92,7 +94,8 @@ static void test_rigid_pair_keeps_its_distance(void)
 
 static void test_invalid_pairs(void)
 {
-    const BellPair good = {1.0, 0.5, 10}, back = {-1.0, 0.5, 10}, closed = {1.0, 0.0, 10}, none = {1.0, 0.5, 0};
+    const BellPair good = {1.0, 0.5, 10}, back = {-1.0, 0.5, 10}, closed = {1.0, 0.0, 10},
+                   none = {1.0, 0.5, 0};
     /* A refusal counts only when a good pair is accepted. */
     int accepted = fabs(bell_string(&good, 0.0) - 0.5) <= 1e-12;
     CHECK(accepted && isnan(bell_string(&back, 1.0)) && isnan(bell_string(&closed, 1.0)));
