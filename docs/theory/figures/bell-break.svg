@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 424" width="720" height="424" font-family="sans-serif" font-size="12">
+<rect width="720" height="424" fill="#ffffff"/>
+<text x="70" y="26" font-size="16" font-weight="bold" fill="#222">When the string snaps</text>
+<line x1="70.0" y1="44" x2="70.0" y2="344" stroke="#e3e3e3"/>
+<line x1="70" y1="344.0" x2="700" y2="344.0" stroke="#e3e3e3"/>
+<text x="70.0" y="362" text-anchor="middle" fill="#444">0.05</text>
+<text x="62" y="348.0" text-anchor="end" fill="#444">0.249</text>
+<line x1="196.0" y1="44" x2="196.0" y2="344" stroke="#e3e3e3"/>
+<line x1="70" y1="284.0" x2="700" y2="284.0" stroke="#e3e3e3"/>
+<text x="196.0" y="362" text-anchor="middle" fill="#444">0.24</text>
+<text x="62" y="288.0" text-anchor="end" fill="#444">0.56</text>
+<line x1="322.0" y1="44" x2="322.0" y2="344" stroke="#e3e3e3"/>
+<line x1="70" y1="224.0" x2="700" y2="224.0" stroke="#e3e3e3"/>
+<text x="322.0" y="362" text-anchor="middle" fill="#444">0.43</text>
+<text x="62" y="228.0" text-anchor="end" fill="#444">0.871</text>
+<line x1="448.0" y1="44" x2="448.0" y2="344" stroke="#e3e3e3"/>
+<line x1="70" y1="164.0" x2="700" y2="164.0" stroke="#e3e3e3"/>
+<text x="448.0" y="362" text-anchor="middle" fill="#444">0.62</text>
+<text x="62" y="168.0" text-anchor="end" fill="#444">1.18</text>
+<line x1="574.0" y1="44" x2="574.0" y2="344" stroke="#e3e3e3"/>
+<line x1="70" y1="104.0" x2="700" y2="104.0" stroke="#e3e3e3"/>
+<text x="574.0" y="362" text-anchor="middle" fill="#444">0.81</text>
+<text x="62" y="108.0" text-anchor="end" fill="#444">1.49</text>
+<line x1="700.0" y1="44" x2="700.0" y2="344" stroke="#e3e3e3"/>
+<line x1="70" y1="44.0" x2="700" y2="44.0" stroke="#e3e3e3"/>
+<text x="700.0" y="362" text-anchor="middle" fill="#444">1</text>
+<text x="62" y="48.0" text-anchor="end" fill="#444">1.8</text>
+<rect x="70" y="44" width="630" height="300" fill="none" stroke="#888"/>
+<text x="385" y="388" text-anchor="middle" fill="#222">strain s that the string stands</text>
+<text transform="translate(16 194) rotate(-90)" text-anchor="middle" fill="#222">time of the break</text>
+<polyline fill="none" stroke="#1f77b4" stroke-width="2" points="70.0,330.4 103.2,303.7 136.3,282.6 169.5,264.1 202.6,247.4 235.8,231.9 268.9,217.1 302.1,203.1 335.3,189.5 368.4,176.4 401.6,163.7 434.7,151.2 467.9,138.9 501.1,126.9 534.2,115.1 567.4,103.4 600.5,91.9 633.7,80.5 666.8,69.2 700.0,58.1 "/>
+<rect x="70" y="400" width="12" height="12" fill="#1f77b4"/><text x="88" y="411" fill="#222">flown</text>
+<polyline fill="none" stroke="#d62728" stroke-width="2" points="70.0,330.3 103.2,303.7 136.3,282.5 169.5,264.0 202.6,247.3 235.8,231.7 268.9,217.0 302.1,202.9 335.3,189.4 368.4,176.2 401.6,163.4 434.7,150.9 467.9,138.7 501.1,126.6 534.2,114.8 567.4,103.1 600.5,91.6 633.7,80.1 666.8,68.8 700.0,57.6 "/>
+<rect x="385" y="400" width="12" height="12" fill="#d62728"/><text x="403" y="411" fill="#222">sqrt((1 + s)^2 - 1) / a</text>
+</svg>

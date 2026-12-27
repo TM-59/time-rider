@@ -1,5 +1,5 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 400" width="720" height="400" font-family="sans-serif" font-size="12">
-<rect width="720" height="400" fill="#ffffff"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 424" width="720" height="424" font-family="sans-serif" font-size="12">
+<rect width="720" height="424" fill="#ffffff"/>
 <text x="70" y="26" font-size="16" font-weight="bold" fill="#222">Error of the periapsis angle after one orbit</text>
 <line x1="70.0" y1="44" x2="70.0" y2="344" stroke="#e3e3e3"/>
 <line x1="70" y1="344.0" x2="700" y2="344.0" stroke="#e3e3e3"/>
@@ -29,7 +29,7 @@
 <text x="385" y="388" text-anchor="middle" fill="#222">log10 step [M]</text>
 <text transform="translate(16 194) rotate(-90)" text-anchor="middle" fill="#222">log10 error [rad]</text>
 <polyline fill="none" stroke="#e69f00" stroke-width="2" points="700.0,127.3 610.0,156.3 520.0,185.3 430.0,214.3 340.0,243.3 250.0,272.3 160.0,301.3 70.0,330.4 "/>
-<rect x="78" y="52" width="12" height="12" fill="#e69f00"/><text x="96" y="63" fill="#222">fourth order</text>
+<rect x="70" y="400" width="12" height="12" fill="#e69f00"/><text x="88" y="411" fill="#222">fourth order</text>
 <polyline fill="none" stroke="#0072b2" stroke-width="2" points="700.0,57.6 610.0,72.2 520.0,86.7 430.0,101.2 340.0,115.8 250.0,130.3 160.0,144.8 70.0,159.3 "/>
-<rect x="228" y="52" width="12" height="12" fill="#0072b2"/><text x="246" y="63" fill="#222">leapfrog, same cost</text>
+<rect x="385" y="400" width="12" height="12" fill="#0072b2"/><text x="403" y="411" fill="#222">leapfrog, same cost</text>
 </svg>

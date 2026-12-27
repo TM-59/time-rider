@@ -11,9 +11,11 @@
       "framework": "CTest",
       "requirements": [
         "REQ-aberration",
+        "REQ-bell",
         "REQ-black-hole-orbits",
         "REQ-courier",
         "REQ-special-relativity",
+        "REQ-starlight",
         "REQ-thomas",
         "REQ-twins"
       ],

@@ -32,6 +32,8 @@ tm_check("test_aberration [REQ-aberration]" "unit;trace" ./test_aberration)
 tm_check("test_twin [REQ-twins]" "unit;trace" ./test_twin)
 tm_check("test_thomas [REQ-thomas]" "unit;trace" ./test_thomas)
 tm_check("test_collision [REQ-collisions]" "unit;trace" ./test_collision)
+tm_check("test_bell [REQ-bell]" "unit;trace" ./test_bell)
+tm_check("test_starlight [REQ-starlight]" "unit;trace" ./test_starlight)
 tm_check("test_courier [REQ-courier]" "unit;trace" ./test_courier)
 tm_check(
     "story_bench --check [REQ-courier]"
