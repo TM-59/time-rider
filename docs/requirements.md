@@ -47,3 +47,9 @@ Invariant mass in a perfectly inelastic collision (`src/collision.c`): textbook 
 and 975 input-velocity/observer-boost combinations agree with the independent scalar-product formula within 1e-12
 absolute mass error. Comoving masses add, a fixed-target pair has M = sqrt(288), and outgoing four-momentum is conserved.
 Tests: `test_collision`.
+
+## REQ-bell
+
+Bell's spaceships (`src/bell.c`): the string between two ships with equal proper acceleration is stretched by γ within 0.5 %, breaks at the
+time √((1 + s)² − 1)/a within 0.5 %, the ships' distance matches the closed form within 1e-9, and the rigid pair keeps it.
+Tests: `test_bell`.

@@ -16,6 +16,7 @@ test_aberration
 test_twin
 test_thomas
 test_collision
+test_bell
 test-results/
 .tm-ctest/
 .tm-home/

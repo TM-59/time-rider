@@ -11,6 +11,7 @@
       "framework": "CTest",
       "requirements": [
         "REQ-aberration",
+        "REQ-bell",
         "REQ-black-hole-orbits",
         "REQ-courier",
         "REQ-special-relativity",
