@@ -18,6 +18,7 @@ Why the program is correct, from the repository alone: every law, formula and ru
 8. [Thomas precession](08-thomas.md) — Fermi–Walker transport round a circle, the spin turned by −2π(γ − 1) per revolution without a torque
 9. [Invariant mass in collisions](09-collisions.md) — add the incoming four-momenta, smash the particles together and boost the observer
 10. [Bell's spaceships: the string that snaps](10-bell.md) — two ships with the same engine, a string between them, and why it snaps
+11. [Light near a star: redshift](11-starlight.md) — light that climbs out of a star's field turns redder, and a ray sent past a heavy star
 
 ## How the pieces depend on each other
 
@@ -83,6 +84,8 @@ flowchart TD
     S03 --> S39["S39 Thomas precession"]
     S02 --> S40["S40 invariant mass in collisions"]
     S05 --> S41["S41 Bell spaceships"]
+    S26 --> S42["S42 gravitational redshift"]
+    S24 --> S42
 ```
 
 ## Coverage: statement → page → figure → code → test
@@ -130,6 +133,7 @@ flowchart TD
 | S39 | Thomas precession: $-2\pi(\gamma - 1)$ per revolution                                               | [8](08-thomas.md)        | `figures/thomas-angle.svg`, `figures/thomas-turns.svg` | `src/thomas.c#thomas_spin`, `src/main.c#thomas_view`                                                                                                                                                                            | `tests/test_thomas.c#test_angle_per_revolution`, `tests/test_thomas.c#test_spin_keeps_its_length`, `tests/theory_figs.c#thomas-0.5`                                                                                            |
 | S40 | Invariant mass in collisions                                                                        | [9](09-collisions.md)    | `figures/collision-boost.svg`                          | `src/collision.c#collision_pair`                                                                                                                                                                                                | `tests/test_collision.c#test_textbook_collision`, `tests/test_collision.c#test_frame_invariance`, `tests/theory_figs.c#collision-mass`                                                                                         |
 | S41 | Bell's spaceships: the string is stretched by $\gamma$                                              | [10](10-bell.md)         | `figures/bell-lengths.svg`, `figures/bell-break.svg`   | `src/bell.c#bell_fly`, `src/bell.c#bell_distance`, `src/bell.c#bell_string`, `src/bell.c#bell_break`, `src/bell.c#bell_rigid`                                                                                                   | `tests/test_bell.c#test_worldline`, `tests/test_bell.c#test_ships_draw_apart`, `tests/test_bell.c#test_string_stretches_by_gamma`, `tests/test_bell.c#test_break_time`, `tests/test_bell.c#test_rigid_pair_keeps_its_distance` |
+| S42 | Gravitational redshift: $z\approx GM/(rc^2)$                                                        | [11](11-starlight.md)    | `figures/redshift.svg`, `figures/starlight-bend.svg`   | `src/starlight.c#starlight_redshift`, `src/starlight.c#starlight_clocks`, `src/starlight.c#starlight_weak`, `src/starlight.c#starlight_ray`                                                                                     | `tests/test_starlight.c#test_ladder_is_the_clocks`, `tests/test_starlight.c#test_weak_field`, `tests/test_starlight.c#test_second_order`, `tests/test_starlight.c#test_bending`                                                |
 
 Tests named `tests/theory_figs.c#…` are measurements recorded in [figures/values.md](figures/values.md) by `make theory-figs`, not assertions of `make test`. S05 is covered only that way (the program has no length function).
 

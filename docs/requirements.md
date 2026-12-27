@@ -53,3 +53,9 @@ Tests: `test_collision`.
 Bell's spaceships (`src/bell.c`): the string between two ships with equal proper acceleration is stretched by γ within 0.5 %, breaks at the
 time √((1 + s)² − 1)/a within 0.5 %, the ships' distance matches the closed form within 1e-9, and the rigid pair keeps it.
 Tests: `test_bell`.
+
+## REQ-starlight
+
+Gravitational redshift and bending (`src/starlight.c`): the redshift added up floor by floor agrees with the ratio of two resting
+clocks within 1e-6, with M/r in a weak field, and the Sun's value within 0.5 %; rays followed past the star are bent by 4M/b.
+Tests: `test_starlight`.
