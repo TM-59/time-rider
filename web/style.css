@@ -1859,3 +1859,15 @@ footer > span:last-child {
     padding: 6px 8px;
   }
 }
+/* A phone held upright: the name of the game needs the top bar, so only the button above the scene stays. */
+@media (max-width: 480px) {
+  #help {
+    display: none;
+  }
+  .view-heading {
+    gap: 8px;
+  }
+  #clock {
+    white-space: nowrap;
+  }
+}

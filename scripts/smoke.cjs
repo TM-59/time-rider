@@ -1424,11 +1424,11 @@ async function run() {
   );
   await mobile.setViewportSize({ width: 390, height: 844 });
   await mobile.clock.runFor(100);
-  for (const el of await mobile.locator('button').all()) {
+  for (const el of await mobile.locator('button:visible').all()) {
     const rect = await boxOf(el);
     check(rect.width >= 44 && rect.height >= 44, 'buttons have 44px touch target');
   }
-  for (const sel of ['a.brand', '#help']) {
+  for (const sel of ['a.brand', '#help-scene']) {
     const box = await mobile.locator(sel).boundingBox();
     check(
       box && box.width >= 44 && box.height >= 44,
