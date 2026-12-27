@@ -1852,11 +1852,14 @@ footer > span:last-child {
   white-space: nowrap;
 }
 @media (max-width: 720px) {
-  .top-actions .about-link {
-    display: none;
-  }
   #help {
     padding: 6px 8px;
+  }
+}
+/* Both words do not fit here. Upright phones drop #help instead and keep "How it works". */
+@media (min-width: 481px) and (max-width: 720px) {
+  .top-actions .about-link {
+    display: none;
   }
 }
 /* A phone held upright: the name of the game needs the top bar, so only the button above the scene stays. */

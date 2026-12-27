@@ -1429,7 +1429,7 @@ async function run() {
     const rect = await boxOf(el);
     check(rect.width >= 44 && rect.height >= 44, 'buttons have 44px touch target');
   }
-  for (const sel of ['a.brand', '#help-scene']) {
+  for (const sel of ['a.brand', 'a.about-link', '#help-scene']) {
     const box = await mobile.locator(sel).boundingBox();
     check(
       box && box.width >= 44 && box.height >= 44,
@@ -1560,7 +1560,7 @@ async function run() {
       `landscape buttons have 44px touch target (${await el.getAttribute('id')} ${rect.width}x${rect.height})`,
     );
   }
-  for (const sel of ['a.brand', '#help']) {
+  for (const sel of ['a.brand', 'a.about-link', '#help']) {
     const box = await mobile.locator(sel).boundingBox();
     check(
       box && box.width >= 44 && box.height >= 44,
