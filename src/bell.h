@@ -12,10 +12,10 @@ typedef struct {
 /* Advances the ship by the launch-frame time `dt` (which may be negative) with one RK4 step. */
 void bell_fly(BellShip *ship, double dt);
 
-/* Distance of `other` in the frame in which `ship` is at rest at this moment: the event on the
+/* Distance of ships[1] in the frame in which ships[0] is at rest at this moment: the event on the
  * other worldline that is simultaneous there is searched by flying the other ship. NaN if there is
  * none. */
-double bell_distance(const BellShip *ship, const BellShip *other);
+double bell_distance(const BellShip ships[2]);
 
 typedef struct {
     double accel, gap; /* of the rear ship; distance in the launch frame at t = 0 */

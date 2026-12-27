@@ -25,10 +25,11 @@ static BellShip flown(BellShip ship, double dt)
     return ship;
 }
 
-double bell_distance(const BellShip *ship, const BellShip *other)
+double bell_distance(const BellShip ships[2])
 {
+    const BellShip *ship = &ships[0];
     double v = speed(ship->celerity), gamma = sqrt(1.0 + ship->celerity * ship->celerity);
-    BellShip there = *other;
+    BellShip there = ships[1];
     for (int k = 0; k < 60; k++) {
         /* Time of the other ship in this frame, gamma (dt - v dx), must be zero (Newton's method).
          */
@@ -54,7 +55,7 @@ static double measured(const BellPair *pair, const BellShip *rear)
 {
     BellShip front = *rear;
     front.x += pair->gap / pair->pieces;
-    return pair->pieces * bell_distance(rear, &front);
+    return pair->pieces * bell_distance((const BellShip[]){*rear, front});
 }
 
 double bell_string(const BellPair *pair, double t)

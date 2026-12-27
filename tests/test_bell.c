@@ -16,9 +16,13 @@ static int failures;
     } while (0)
 
 /* The ship after the launch-frame time t, in steps of 0.01. */
-static BellShip launched(double accel, double place, double t)
+typedef struct {
+    double accel, place;
+} Start;
+
+static BellShip launched(Start start, double t)
 {
-    BellShip ship = {accel, 0.0, place, 0.0};
+    BellShip ship = {start.accel, 0.0, start.place, 0.0};
     int steps = (int)lround(t / 0.01);
     for (int k = 0; k < steps; k++) {
         bell_fly(&ship, 0.01);
@@ -30,7 +34,7 @@ static void test_worldline(void)
 {
     for (int i = 1; i <= 3; i++) {
         double accel = 0.5 * i;
-        BellShip ship = launched(accel, 0.7, 4.0);
+        BellShip ship = launched((Start){accel, 0.7}, 4.0);
         CHECK(fabs(ship.t - 4.0) <= 1e-9);
         CHECK(fabs(ship.celerity - 4.0 * accel) <= 1e-9);
         CHECK(fabs(ship.x - 0.7 - (sqrt(1.0 + 16.0 * accel * accel) - 1.0) / accel) <= 1e-9);
@@ -44,12 +48,13 @@ static void test_ships_draw_apart(void)
     const double gaps[] = {0.1, 0.5, 2.0};
     for (int i = 0; i < 3; i++) {
         for (int k = 0; k <= 4; k++) {
-            BellShip rear = launched(1.0, 0.0, k), front = launched(1.0, gaps[i], k);
+            BellShip rear = launched((Start){1.0, 0.0}, k),
+                     front = launched((Start){1.0, gaps[i]}, k);
             double u = gaps[i] * k;
             CHECK(fabs(front.x - rear.x - gaps[i]) <= 1e-9);
             CHECK(rear.t == front.t && fabs(rear.t - k) <= 1e-9);
             double want = gaps[i] * sqrt(1.0 + k * k) + sqrt(1.0 + u * u) - 1.0;
-            CHECK(fabs(bell_distance(&rear, &front) / want - 1.0) <= 1e-9);
+            CHECK(fabs(bell_distance((const BellShip[]){rear, front}) / want - 1.0) <= 1e-9);
         }
     }
 }
@@ -86,8 +91,9 @@ static void test_rigid_pair_keeps_its_distance(void)
     const BellPair pair = {1.0, 0.5, 1};
     CHECK(fabs(bell_rigid(&pair) - 2.0 / 3.0) <= 1e-12);
     for (int k = 1; k <= 4; k++) {
-        BellShip rear = launched(1.0, 0.0, k), front = launched(bell_rigid(&pair), 0.5, k);
-        CHECK(fabs(bell_distance(&rear, &front) / 0.5 - 1.0) <= 1e-9);
+        BellShip rear = launched((Start){1.0, 0.0}, k),
+                 front = launched((Start){bell_rigid(&pair), 0.5}, k);
+        CHECK(fabs(bell_distance((const BellShip[]){rear, front}) / 0.5 - 1.0) <= 1e-9);
         CHECK(front.x - rear.x < 0.5 - 0.01); /* contracted in the launch frame */
     }
 }
