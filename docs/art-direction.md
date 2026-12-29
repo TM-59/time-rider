@@ -52,6 +52,24 @@ portrait, knitted green sweater, gentle smile, centered, plain cream background,
 book illustration, original design, no logos, no text`. The accepted twin does not look old; the
 page therefore calls Oren "the twin who stays on Earth", not an older fox.
 
+## Evolving title-banner stages (`assets/art/title-stage-0.jpg` – `title-stage-4.jpg`)
+
+Derived locally via Pillow relighting from the accepted gouache deep-sky painting
+`assets/art/deep-sky.jpg` (no external assets, no API keys, no paid services). All five images
+preserve the swirling nebula brushwork, distant planet, and horizon silhouette while advancing the
+starlight and atmospheric glow across five cumulative Records milestones:
+
+| Stage | Threshold | File                           | Visual mood                                                                          |
+| ----- | --------- | ------------------------------ | ------------------------------------------------------------------------------------ |
+| 0     | 0%        | `assets/art/title-stage-0.jpg` | Deep void: dimmed star core, slate-indigo nebula, dark quiet horizon.                |
+| 1     | 18%       | `assets/art/title-stage-1.jpg` | Blue pulsar wake: electric cyan-blue core and planet rim waking over deep space.     |
+| 2     | 45%       | `assets/art/title-stage-2.jpg` | Violet beacon: deep amethyst swirls with warm amber planet and golden starlight.     |
+| 3     | 75%       | `assets/art/title-stage-3.jpg` | Crimson-amber corona: magenta-rose flare sweeping across both nebulae.               |
+| 4     | 100%      | `assets/art/title-stage-4.jpg` | Starlight reunion: radiant golden-white light flooding the swirling sky and horizon. |
+
+Only the single active stage image for the player's current completion ratio is fetched on startup;
+later stages load lazily when unlocked.
+
 ## Limits
 
 The foxes are decoration. Their markers sit on computed events (the rocket's current (x, t) and

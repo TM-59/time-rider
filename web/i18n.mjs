@@ -28,6 +28,7 @@ export const OBS = {
     home: 'Back to Earth',
     // B5 (#110): the list of step-by-step cards.
     howto: 'How to play',
+    records: 'Records',
     htpTitle: 'Step-by-step cards',
     htpNote:
       'Each panel teaches its controls the first time you open it, one at a time. What you have read is kept for this tab only (nothing is saved); “Practise again” runs a lesson once more and changes nothing in the trip, the orbit or the sky.',
@@ -270,6 +271,7 @@ export const OBS = {
     resume: '再開',
     home: '地球に戻る',
     howto: '遊び方',
+    records: '記録',
     htpTitle: '手順の札',
     htpNote:
       '各区画は初めて開いた時に、操作を 1 つずつ教える。読んだかはこのタブの間だけ覚える(保存しない)。「もう一度練習」はその導入をもう一度出し、旅・軌道・空の数値は何も変えない。',
@@ -574,3 +576,218 @@ export function setLang(lang) {
   paint(document);
   for (const listener of listeners) listener(lang);
 }
+
+/**
+ * @typedef {object} RecordCopy
+ * @property {string} title
+ * @property {string} desc
+ * @property {string} hint
+ */
+/**
+ * @typedef {object} RecordsLocale
+ * @property {string} button
+ * @property {string} title
+ * @property {string} close
+ * @property {Record<'story' | 'observatory', string>} shelves
+ * @property {string[]} stages
+ * @property {Record<string, RecordCopy>} items
+ */
+/** @type {Record<Lang, RecordsLocale>} */
+export const RECORDS_I18N = {
+  en: {
+    button: 'Records',
+    title: 'Spacetime Records',
+    close: 'Close',
+    shelves: {
+      story: 'The Long Echo',
+      observatory: 'Spacetime Observatory',
+    },
+    stages: [
+      'Stage 1/5 · Deep Void',
+      'Stage 2/5 · Blue Pulsar Wake',
+      'Stage 3/5 · Violet Beacon',
+      'Stage 4/5 · Crimson-Amber Corona',
+      'Stage 5/5 · Starlight Reunion',
+    ],
+    items: {
+      'leg-1': {
+        title: 'First Marker Reached',
+        desc: 'Docked at the Gate (0.8 ly) with Oren still ranging the ship from Earth.',
+        hint: 'Clear leg 1 of the courier route.',
+      },
+      'leg-2': {
+        title: 'Supply Cache Loaded',
+        desc: 'Reached the Depot (2.0 ly) and took on reserve fuel for the outer run.',
+        hint: 'Clear leg 2 of the courier route.',
+      },
+      'leg-3': {
+        title: 'Arrival at Kestrel',
+        desc: 'Crossed the dust lane and came to rest at 4.2 ly.',
+        hint: 'Clear leg 3 through the outer stretch.',
+      },
+      'leg-4': {
+        title: 'Midway Buoy Touched',
+        desc: 'Flew the first silent return leg back to the 2.0 ly buoy.',
+        hint: 'Clear leg 4 on the inward run.',
+      },
+      'leg-5': {
+        title: 'Earth Pad Restored',
+        desc: 'Completed all five legs and touched down at rest on Earth.',
+        hint: 'Finish the fifth and final courier leg.',
+      },
+      'choice-calib': {
+        title: 'Calibrated Dish',
+        desc: 'Held at the Gate for a full light round trip to steady the braking readout.',
+        hint: 'Wait for Oren’s signal check during the first decision.',
+      },
+      'choice-press': {
+        title: 'Straight Into Dust',
+        desc: 'Pushed on past the Gate without waiting for the calibration echo.',
+        hint: 'Depart immediately during the first decision.',
+      },
+      'ending-wait': {
+        title: 'Tanker Clamp Held',
+        desc: 'Waited at the star for the refuelling tanker before flying home.',
+        hint: 'Reach home after choosing to wait for extra fuel at the far post.',
+      },
+      'ending-turn': {
+        title: 'Immediate Return',
+        desc: 'Turned back for Earth right away from the star without waiting on the tanker.',
+        hint: 'Reach home after departing the far post without delay.',
+      },
+      'clean-run': {
+        title: 'Unbroken Echo',
+        desc: 'Finished all five legs with zero rescues along the entire round trip.',
+        hint: 'Complete the full five-leg journey with zero rescues.',
+      },
+      'flight-star': {
+        title: 'Twin Gap Proven',
+        desc: 'Manually flew to 4.2 ly and came to rest slower than 0.05 c.',
+        hint: 'In manual mode, bring the rocket to rest at the distant star.',
+      },
+      'demo-flip': {
+        title: 'Symmetric Flip',
+        desc: 'Watched the scripted 1 g flip-and-burn trip come to rest at 4.2 ly.',
+        hint: 'Watch the preset 1 g demonstration finish at the star.',
+      },
+      'bh-rosette': {
+        title: 'Precessing Lap',
+        desc: 'Tracked a relativistic particle through at least two periapsis passages around the black hole.',
+        hint: 'In section 02, let a bound particle complete two close approaches.',
+      },
+      'bh-light-graze': {
+        title: 'Bent Starlight',
+        desc: 'Watched a light ray deflect past the photon sphere and escape.',
+        hint: 'In section 02, send light so it curves around the mass and escapes.',
+      },
+      'bh-light-capture': {
+        title: 'Photon Horizon',
+        desc: 'Watched a light ray cross inside the critical impact parameter and fall in.',
+        hint: 'In section 02, send light close enough to be captured.',
+      },
+      'sky-ultra': {
+        title: 'Narrowed Cone',
+        desc: 'Pushed the window view to 0.99 c so aberration crowded stars dead ahead.',
+        hint: 'In section 03, raise ship speed all the way to 0.99 c.',
+      },
+    },
+  },
+  ja: {
+    button: '記録',
+    title: '時空観測所の記録',
+    close: '閉じる',
+    shelves: {
+      story: '物語「長いこだま」',
+      observatory: '時空の観測所',
+    },
+    stages: [
+      '段階 1/5 · 深い静寂',
+      '段階 2/5 · 蒼い脈動',
+      '段階 3/5 · 菫の灯台',
+      '段階 4/5 · 紅と琥珀の冠',
+      '段階 5/5 · 星明かりの再会',
+    ],
+    items: {
+      'leg-1': {
+        title: '最初の標識に到達',
+        desc: '地球からのこだまを受けながら、ゲート(0.8 光年)へ着陸した。',
+        hint: '物語の第 1 区間を終える。',
+      },
+      'leg-2': {
+        title: '補給所の備蓄を積む',
+        desc: '2.0 光年の補給所へ届き、外縁向けの燃料を積んだ。',
+        hint: '物語の第 2 区間を終える。',
+      },
+      'leg-3': {
+        title: 'ケストレル到着',
+        desc: '塵の帯を越え、4.2 光年先の標識で静止した。',
+        hint: '外縁の区間となる第 3 区間を終える。',
+      },
+      'leg-4': {
+        title: '中間ブイへ戻る',
+        desc: 'こだまの途絶えた帰路を飛び、2.0 光年のブイへ戻った。',
+        hint: '帰路の第 4 区間を終える。',
+      },
+      'leg-5': {
+        title: '地球の発射台へ帰還',
+        desc: '五つの区間すべてを飛び切り、地球で静止した。',
+        hint: '最後の第 5 区間を終える。',
+      },
+      'choice-calib': {
+        title: '較正したアンテナ',
+        desc: 'ゲートで光の往復ぶん待ち、制動距離の揺れを抑えた。',
+        hint: '最初の選択で地球からの信号較正を待つ。',
+      },
+      'choice-press': {
+        title: '塵の帯へ直行',
+        desc: '較正の往復を待たず、ゲートからそのまま先へ飛んだ。',
+        hint: '最初の選択で待たずに先へ進む。',
+      },
+      'ending-wait': {
+        title: '補給船を待った帰路',
+        desc: '遠い星で補給船の接続を待ってから地球へ戻った。',
+        hint: '遠い基地で燃料補給を待つ道で地球へ戻る。',
+      },
+      'ending-turn': {
+        title: 'すぐ反転した帰路',
+        desc: '補給船を待たず、その場で地球へ折り返して戻った。',
+        hint: '遠い基地で待たずに折り返す道で地球へ戻る。',
+      },
+      'clean-run': {
+        title: '途切れぬこだま',
+        desc: '往復五区間すべてを、救助ゼロで飛び切った。',
+        hint: '五区間すべてを救助なしで終える。',
+      },
+      'flight-star': {
+        title: '双子の時間差',
+        desc: '手動操縦で 4.2 光年の星へ届き、0.05 c 未満で静止した。',
+        hint: '手動飛行で遠くの星へ静止着陸する。',
+      },
+      'demo-flip': {
+        title: '対称の反転噴射',
+        desc: '1 g の反転噴射実験が 4.2 光年の星で止まるまで見届けた。',
+        hint: '既定の 1 g 実験を最後まで見届ける。',
+      },
+      'bh-rosette': {
+        title: '歳差する周回',
+        desc: 'ブラックホール周りの粒子が近点を二度以上通過する軌道を観測した。',
+        hint: '02 の実験で束縛軌道の粒子に近点を 2 回通らせる。',
+      },
+      'bh-light-graze': {
+        title: '曲がる星明かり',
+        desc: '光子球をかすめて曲がり、外へ逃げ切る光を観測した。',
+        hint: '02 の実験で光を曲げて脱出させる。',
+      },
+      'bh-light-capture': {
+        title: '光子の地平線',
+        desc: '臨界衝突係数の内側を通った光が吸い込まれる様子を観測した。',
+        hint: '02 の実験で光を捕獲させる。',
+      },
+      'sky-ultra': {
+        title: '窄まる星野の円錐',
+        desc: '窓の速度を 0.99 c まで上げ、星々が正面へ集まる光行差を見た。',
+        hint: '03 の実験で速度を 0.99 c まで上げる。',
+      },
+    },
+  },
+};

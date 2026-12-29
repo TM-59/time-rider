@@ -1378,7 +1378,11 @@ async function run() {
       'how to play reads in Japanese',
     );
     check(
-      (await pg.evaluate(() => localStorage.length + sessionStorage.length)) === 0,
+      (await pg.evaluate(
+        () =>
+          Object.keys(localStorage).filter((k) => k !== 'time-rider.records.v1').length +
+          sessionStorage.length,
+      )) === 0,
       'how to play stores nothing',
     );
     await pg.close();
