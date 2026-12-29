@@ -530,7 +530,7 @@ async function flyStory(page, choices, shoot) {
         const box = page.locator('#story-scene');
         if (['dust', 'star', 'silence'].includes(s.sceneId)) {
           heavy[s.sceneId] =
-            (await box.getAttribute('class')) === 'heavy' &&
+            /\bheavy\b/.test((await box.getAttribute('class')) ?? '') &&
             (await page.locator('#banner').isHidden()) &&
             !s.bannerShown;
         }
@@ -546,7 +546,11 @@ async function flyStory(page, choices, shoot) {
         if (shoot) await capture(page, `story-${s.sceneId}`);
         else if (s.sceneId === 'home') await capture(page, 'story-home-turned');
       }
-      if (s.sceneId === 'home') break;
+      if (s.sceneId === 'home') {
+        // What the trip won and cost is on the last page (#169).
+        await toAnswers(page);
+        break;
+      }
       const option = s.sceneId === 'gate' ? choices.gate : s.sceneId === 'star' ? choices.star : 0;
       // The pad is read with Next, one voice a page; the others jump to their answers (#169).
       await toAnswers(page, s.sceneId !== 'pad');
@@ -1715,7 +1719,7 @@ async function run() {
   );
   check(wide.decel, '844x390: Decelerate stays inside the screen');
   check(wide.canvas, 'the hook names the scene canvas');
-  for (const el of await mobile.locator('button').all()) {
+  for (const el of await mobile.locator('button:visible').all()) {
     const rect = await boxOf(el);
     check(
       rect.width >= 44 && rect.height >= 44,
@@ -1732,6 +1736,11 @@ async function run() {
   // A story scene on the phone: text at least 14 px, answers at least 44 px, in both orientations.
   await mobile.setViewportSize({ width: 390, height: 844 });
   await mobile.clock.runFor(100);
+  // #117: the "How it works" words stay visible on phones (only the decorative arrow goes).
+  check(
+    await mobile.locator('[data-i18n="about"]').isVisible(),
+    '390x844 the How it works link keeps its words',
+  );
   await mobile.locator('#story').scrollIntoViewIfNeeded();
   await mobile.locator('#story').tap();
   await mobile.locator('#story-scene').scrollIntoViewIfNeeded();
@@ -1754,10 +1763,10 @@ async function run() {
       await mobile.locator('body').evaluate((el) => el.scrollWidth <= innerWidth),
       `${w}x${h} story has no overflow`,
     );
-    // #117: the "How it works" words stay visible on phones (only the decorative arrow goes).
+    // While a scene covers an upright phone, How to play takes the place of the link in the bar (#169).
     check(
-      await mobile.locator('[data-i18n="about"]').isVisible(),
-      `${w}x${h} the How it works link keeps its words`,
+      await mobile.locator(w < 481 ? '#help' : '[data-i18n="about"]').isVisible(),
+      `${w}x${h} the bar over a scene keeps ${w < 481 ? 'How to play' : 'the words of How it works'}`,
     );
     // #121: the corner meter's unit keeps 14 px on phones too (a bare <small> shrinks to 14 / 1.2).
     const unit = await mobile.evaluate(() =>
