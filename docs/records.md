@@ -44,7 +44,8 @@ never mutates C solver state (`src/`), random draws, bench traces, or session wa
 ## Evolving Title Banner Stages
 
 The title banner (`#title-hero`) lazily loads only the single active image for the player's
-current completion percentage:
+current completion percentage. Progression is conveyed implicitly through the banner artwork alone;
+no stage number or stage name text is rendered on screen, in `aria-label`, or in `title`.
 
 | Stage | Threshold | Image                   | Mood                 |
 | ----- | --------- | ----------------------- | -------------------- |
