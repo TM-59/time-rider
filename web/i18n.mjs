@@ -589,7 +589,6 @@ export function setLang(lang) {
  * @property {string} title
  * @property {string} close
  * @property {Record<'story' | 'observatory', string>} shelves
- * @property {string[]} stages
  * @property {Record<string, RecordCopy>} items
  */
 /** @type {Record<Lang, RecordsLocale>} */
@@ -602,13 +601,6 @@ export const RECORDS_I18N = {
       story: 'The Long Echo',
       observatory: 'Spacetime Observatory',
     },
-    stages: [
-      'Stage 1/5 · Deep Void',
-      'Stage 2/5 · Blue Pulsar Wake',
-      'Stage 3/5 · Violet Beacon',
-      'Stage 4/5 · Crimson-Amber Corona',
-      'Stage 5/5 · Starlight Reunion',
-    ],
     items: {
       'leg-1': {
         title: 'First Marker Reached',
@@ -700,13 +692,6 @@ export const RECORDS_I18N = {
       story: '物語「長いこだま」',
       observatory: '時空の観測所',
     },
-    stages: [
-      '段階 1/5 · 深い静寂',
-      '段階 2/5 · 蒼い脈動',
-      '段階 3/5 · 菫の灯台',
-      '段階 4/5 · 紅と琥珀の冠',
-      '段階 5/5 · 星明かりの再会',
-    ],
     items: {
       'leg-1': {
         title: '最初の標識に到達',
