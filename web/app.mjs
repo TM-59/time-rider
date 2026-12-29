@@ -10,7 +10,9 @@ import createRider from './physics.mjs';
 import { clearReach, reach } from './reach.mjs';
 import { mountRecords } from './records.mjs';
 import { startSky } from './sky.mjs';
-import { NAMES, SCENES, UI } from './story.mjs';
+import { CAST, linesOf, NAMES, PANEL, SCENES, UI } from './story.mjs';
+import { createStoryView } from './story-view.mjs';
+import { pagesOf } from './voices.mjs';
 
 /** @typedef {import('./physics.mjs').RiderModule} RiderModule */
 /** @typedef {import('./story.mjs').Words} Words */
@@ -241,6 +243,7 @@ function reset(mode = 0, run = false) {
   held = 0;
   storyTrail = [];
   heavyLog = [];
+  reading.forget();
   shownLoud = shownFailures = 0;
   shownArrived = false;
   reachLog = [];
@@ -285,9 +288,8 @@ $('demo').onclick = () => reset(1, true);
 $('story').onclick = () => reset(2, false);
 $('lang').onclick = () => {
   lang = lang === 'en' ? 'ja' : 'en';
-  shownScene = -2;
   if (engine) {
-    showScene();
+    showScene(true);
     render();
   } else applyLang();
   // The black-hole and sky cards (#109) follow the page language.
@@ -429,8 +431,6 @@ function applyLang() {
     setMuted(muted);
   }
   $('lang').textContent = t$('lang');
-  // C3 (#113): the cue over the pinned choices follows the page language (set after setLang above).
-  $('story-options').dataset.more = obs('storyMore');
   $('lang').lang = lang === 'en' ? 'ja' : 'en';
   $('lang').setAttribute('aria-label', t$('langLabel'));
   $('story-label').textContent = t$('storyButton');
@@ -450,32 +450,67 @@ function applyLang() {
   $('u-range').textContent = $('u-brake').textContent = $('meter-ly').textContent = t$('ly');
 }
 /**
- * @param {Scene} s
- * @returns {Line[]}
+ * The pictures of the key scenes; the others are read over the painted sky.
+ * @type {Record<string, string>}
  */
-function storyLines(s) {
-  if (s.endings) return s.endings[cs.ending === 0 ? 0 : 1].map((line) => ['', line]);
-  return (s.lines ?? []).filter(
-    ([, , when]) => !when || (when === 'calibrated') === Boolean(cs.calibrated),
-  );
+const SCENE_ART = {
+  pad: 'scene-pad',
+  dust: 'scene-dust',
+  star: 'scene-star',
+  silence: 'scene-silence',
+  home: 'scene-home',
+};
+/** @type {Record<string, string>} */
+const FACES = {
+  vela: 'art/rider-portrait.png',
+  oren: 'art/twin-portrait.png',
+  hask: 'art/face-hask.jpg',
+};
+const reading = createStoryView({
+  box: $('story-scene'),
+  label: (key) => (key === 'sc-leave' ? t$('toObservatory') : (PANEL[lang][key] ?? key)),
+  name: (who) => NAMES[lang][who] ?? who,
+  face: (who) => FACES[who],
+});
+/** The card that opens a light scene: the leg just cleared (the panel covers the view it was shown on). */
+function legCard() {
+  const card = document.createElement('section');
+  card.className = 'won';
+  const big = document.createElement('strong');
+  big.textContent = t$('banners')[1];
+  const sub = document.createElement('span');
+  sub.textContent = t$('reached')(cs.leg, t$('legs')[cs.leg - 1] ?? '');
+  card.append(big, sub);
+  return card;
 }
-function showScene() {
+/** The card that closes the story: the two clocks, then the gains and costs. */
+function endCard() {
+  const card = document.createElement('section');
+  const p = document.createElement('p');
+  p.className = 'clocks';
+  p.textContent = t$('clocks')(cs.tau, cs.t);
+  card.append(p, tally());
+  return card;
+}
+/** @param {boolean} [reworded] the open scene again in the other language, on the line it was on */
+function showScene(reworded = false) {
   const box = $('story-scene'),
     index = story && cs ? cs.scene : -1;
-  if (index === shownScene) return;
+  if (index === shownScene && !reworded) return;
   shownScene = index;
   if (index < 0) {
     box.hidden = true;
+    reading.picture('');
     return;
   }
-  const s = SCENES[index];
+  const s = SCENES[index],
+    path = { ending: cs.ending, calibrated: cs.calibrated };
   if (held) setThrust(0);
   box.hidden = false;
-  box.className = s.heavy ? 'heavy' : s.endings ? 'ending' : '';
   box.dataset.scene = s.id;
   // A heavy scene gets the screen to itself: no success layer left over from a moment just before.
   if (s.heavy) clearReach();
-  if (s.heavy)
+  if (s.heavy && !reworded)
     heavyLog.push({
       id: s.id,
       banner: cs.banner,
@@ -483,66 +518,36 @@ function showScene() {
       bannerShown: !$('banner').hidden,
       reachShown: !$('reach').hidden,
     });
-  $('story-title').textContent = s.title[lang];
-  const text = $('story-text');
-  text.replaceChildren();
-  for (const [who, words] of storyLines(s)) {
-    const p = document.createElement('p');
-    if (who) {
-      const b = document.createElement('b');
-      b.textContent = NAMES[lang][who];
-      b.className = who;
-      p.append(b, ' ');
-    } else p.className = 'narration';
-    p.append(words[lang]);
-    text.append(p);
-  }
-  if (s.endings) {
-    const p = document.createElement('p');
-    p.className = 'clocks';
-    p.textContent = t$('clocks')(cs.tau, cs.t);
-    text.append(p);
-    text.append(tally());
-  }
-  if (s.note) {
-    const p = document.createElement('p');
-    p.className = 'note';
-    p.textContent = s.note[lang];
-    text.append(p);
-  }
-  const options = $('story-options');
-  options.replaceChildren();
-  s.options.forEach((label, option) => {
-    const button = document.createElement('button');
-    button.textContent = label[lang];
-    if (!option) button.className = 'primary';
-    button.onclick = () => answer(option);
-    options.append(button);
-  });
-  if (s.endings) {
-    const back = document.createElement('button');
-    back.textContent = t$('toObservatory');
-    back.onclick = () => reset(0);
-    options.append(back);
+  const lines = () => linesOf(s, path).map(([who, words]) => [who, words[lang]]);
+  const won = !s.heavy && !s.endings && cs.leg > 0;
+  const scene = {
+    title: s.title[lang],
+    tone: s.heavy ? 'heavy' : s.endings ? 'ending' : '',
+    pages: pagesOf(
+      {
+        id: s.endings && path.ending === 1 ? `${s.id}-1` : s.id,
+        lines: lines(),
+        note: s.note?.[lang],
+        result: won ? 'first' : s.endings ? 'last' : '',
+      },
+      CAST,
+      lang,
+    ),
+    // The panel covers the walk-through's card, so its first step is read here.
+    hint: wasRead('story') || index > 0 ? '' : LESSONS.story[0][lang],
+    options: s.options.map((words) => words[lang]),
+    result: won ? legCard() : s.endings ? endCard() : null,
+    answer,
+    leave: s.endings ? () => reset(0) : null,
+    lines,
+  };
+  if (reworded) reading.reword(scene);
+  else {
+    reading.picture(`art/${SCENE_ART[s.id] ?? 'deep-sky'}.jpg`);
+    reading.open(scene);
   }
   $('banner').hidden = true;
-  box.scrollTop = 0;
-  firstElement(options).focus({ preventScroll: true });
-  markMore();
 }
-/**
- * C3 (#113): the reading layer scrolls under the pinned choices. While words are still hidden below them, mark the
- * layer so the choices show a fade and a "more below" cue; reading to the end (or a taller screen) removes it.
- */
-function markMore() {
-  const box = $('story-scene');
-  box.classList.toggle(
-    'more',
-    !box.hidden && box.scrollHeight - box.scrollTop - box.clientHeight > 4,
-  );
-}
-$('story-scene').addEventListener('scroll', markMore, { passive: true });
-new ResizeObserver(markMore).observe($('story-scene'));
 // ------------------------------------------------------------------ the first-time walk-through (#106–#108)
 /**
  * @param {string[]} targets
@@ -1070,7 +1075,10 @@ function render() {
       samples: samples.length,
       story,
       sceneId: story && cs.scene >= 0 ? SCENES[cs.scene].id : null,
-      sceneText: $('story-scene').hidden ? '' : $('story-text').textContent,
+      sceneText: $('story-scene').hidden ? '' : reading.view().all,
+      get reading() {
+        return $('story-scene').hidden ? null : reading.view();
+      },
       bannerShown: !$('banner').hidden,
       heavyLog: heavyLog.map((row) => ({ ...row })),
       reachLog: reachLog.map((row) => ({ ...row })),
