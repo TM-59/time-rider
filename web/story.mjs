@@ -154,7 +154,7 @@ export const SCENES = [
         'oren',
         {
           en: 'Burn to half. Turn. Burn to nothing. I will range you every year. When I say turn, turn.',
-          ja: '半分まで噴かす。反転。止まるまで噴かす。毎年こっちから測距する。おれが反転と言ったら、反転しろ。',
+          ja: '半分まで噴かす。反転。止まるまで噴かす。毎年こっちから距離を測る。おれが反転と言ったら、反転しろ。',
         },
       ],
       ['vela', { en: "And if I can't hear you?", ja: '聞こえなかったら?' }],
@@ -180,22 +180,25 @@ export const SCENES = [
         'hask',
         {
           en: "Kestrel Post to the courier. The greenhouse died in the frost. We're on half rations until your seed stock lands. Every year you save is a year of half rations we don't eat.",
-          ja: 'ケストレル基地から運び屋へ。温室は霜で全滅した。種が届くまで配給は半分だ。お前が一年縮めれば、半分の配給が一年減る。',
+          ja: 'ケストレル基地から運び屋へ。温室は霜で全滅した。種が届くまで配給は半分だ。お前が一年縮めれば、配給半分の暮らしが一年短くなる。',
         },
       ],
       [
         'oren',
         {
           en: "Vela, the dust lane past the Depot has thickened. Hold at the Gate and I'll calibrate your readout. One pulse there and back. From where you are that's a light round trip. It costs what it costs.",
-          ja: 'ヴェラ、補給所の先の塵の帯が濃くなってる。ゲートで待てば、表示を較正してやれる。往復一回の信号だ。そこからだと光の往復ぶんかかる。かかるものはかかる。',
+          ja: 'ヴェラ、補給所の先の塵の帯が濃くなってる。ゲートで待てば、表示を較正してやれる。信号を一回、往復させる。そこからだと、光が往復するだけの時間がかかる。こればかりは縮められない。',
         },
       ],
-      ['vela', { en: "Hask's people are hungry now.", ja: 'ハスクのところは、いま飢えてる。' }],
+      [
+        'vela',
+        { en: "Hask's people are hungry now.", ja: 'ハスクたちは、いまおなかを空かせてる。' },
+      ],
       [
         'oren',
         {
           en: "And you'll be blind in the dust. Pick one.",
-          ja: 'で、お前は塵の中で目隠しになる。どっちか選べ。',
+          ja: 'だが行けば、お前は塵の中で目隠しだ。どっちか選べ。',
         },
       ],
     ],
@@ -245,21 +248,21 @@ export const SCENES = [
         'vela',
         {
           en: "Oren. The charts said this lane was clear. It isn't clear. It's hissing on the hull.",
-          ja: 'オレン。海図では、この航路は空いてるはずだった。空いてない。船体で砂が鳴ってる。',
+          ja: 'オレン。海図では、この航路に塵はないはずだった。でも、ある。船体にざらざら当たってる。',
         },
       ],
       [
         'oren',
         {
           en: "The charts were made from Earth. Thirty years of light late. Nobody's been out to look.",
-          ja: '海図は地球で作ったものだ。光で三十年遅れてる。誰も見に行っていない。',
+          ja: '海図は地球で作ったものだ。光が届くまでの三十年ぶん、古い。誰も見に行っていない。',
         },
       ],
       [
         'vela',
         {
           en: 'Then why did we trust them? Why am I out here on a guess?',
-          ja: 'じゃあ、なんで信じたの。なんで私は推測の上を飛んでるの。',
+          ja: 'じゃあ、なんで信じたの。なんで私は、推測だけを頼りに飛んでるの。',
         },
       ],
       [
@@ -319,14 +322,14 @@ export const SCENES = [
         'oren',
         {
           en: "For me that was three winters ago. For you it's... I don't know what it is for you. This morning, maybe.",
-          ja: 'おれには三度前の冬のことだ。お前には……お前にはいつのことになるのか、わからない。今朝くらいか。',
+          ja: 'おれにとっては、三つ前の冬のことだ。お前には……お前にとっていつのことになるのか、わからない。今朝くらいか。',
         },
       ],
       [
         'hask',
         {
           en: "Our tanker's coming in from the ice field. Wait for it and you fly home full. It's a long wait. Or go now, on what we've got.",
-          ja: 'うちのタンカーが氷原から戻ってくる。待てば満タンで帰れる。長く待つ。それとも、いまある分で行くか。',
+          ja: 'うちのタンカーが氷原から戻ってくる。待てば満タンで帰れる。ただし、長く待つことになる。それとも、いまある分だけで行くか。',
         },
       ],
     ],
@@ -388,14 +391,14 @@ export const SCENES = [
           '',
           {
             en: 'You come down on the pad at last, later than you meant to. The dish mast is dark. The window lamp is not.',
-            ja: 'ようやく発射台に降りる。思っていたより遅くなった。アンテナの柱は暗い。窓のランプは暗くない。',
+            ja: 'ようやく発射台に降りる。思っていたより遅くなった。アンテナの柱に明かりはない。窓のランプは、まだ点いている。',
           },
         ],
         [
           '',
           {
             en: 'Oren is at the pad in her coat. He is older than you now, and he says so before he says hello.',
-            ja: 'オレンが母さんのコートを着て発射台にいる。いまは彼のほうが年上で、こんにちはより先にそれを言う。',
+            ja: 'オレンが母さんのコートを着て発射台にいる。いまは彼のほうが年上で、挨拶より先にそのことを言う。',
           },
         ],
         [
