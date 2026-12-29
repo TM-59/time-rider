@@ -12,7 +12,7 @@ POSIX   := -D_POSIX_C_SOURCE=200809L
 GEO     := src/schwarzschild.c src/orbit.c
 GEO_H   := src/schwarzschild.h src/orbit.h
 
-.PHONY: all test bench story story-check web play smoke help-check voices-check plots clean theory-figs theory-check
+.PHONY: all test bench story story-check web play smoke help-check voices-check voices-smoke plots clean theory-figs theory-check
 all: time-rider
 
 time-rider: $(SRC) src/main.c
@@ -109,6 +109,10 @@ help-check:
 # One voice a page in every scene, branch and ending, in both languages (no browser).
 voices-check:
 	node scripts/voices-test.mjs
+
+# Every page of every scene on a desktop and a phone held both ways (local only).
+voices-smoke: web voices-check
+	node scripts/voices-smoke.mjs
 
 smoke: web bench time-rider help-check voices-check
 	node scripts/smoke.cjs
