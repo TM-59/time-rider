@@ -268,5 +268,16 @@ interface Window {
   bhView: { snapshot: OrbitSnapshot };
   skyView: { snapshot: SkySnapshot };
   musicView: MusicView;
+  readonly recordsView?: {
+    unlocked: number;
+    total: number;
+    percent: number;
+    stage: number;
+    stageCount: number;
+    stageSrc: string;
+    stageLabel: string;
+    open: boolean;
+    previewStage(idx: number | null): void;
+  };
   __tmGate: TmGate;
 }

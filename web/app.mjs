@@ -2,12 +2,13 @@ import { BgmPlayer, cue } from './bgm.mjs';
 import { coachTick, forget, skip, teach, tellOnce, wasRead } from './coach.mjs';
 import { icons, text } from './help_text.mjs';
 import { drawFreeMeter, drawMeter } from './hud.mjs';
-import { getLang, obs, obsWith, setLang } from './i18n.mjs';
+import { getLang, obs, obsWith, onLang, setLang } from './i18n.mjs';
 import { STAR_LY, setBar, setMark, setPips } from './icons.mjs';
 import { FIRSTS, LESSONS } from './lessons.mjs';
 import { startOrbits } from './orbits.mjs';
 import createRider from './physics.mjs';
 import { clearReach, reach } from './reach.mjs';
+import { mountRecords } from './records.mjs';
 import { startSky } from './sky.mjs';
 import { NAMES, SCENES, UI } from './story.mjs';
 
@@ -1060,6 +1061,7 @@ function render() {
   paintHowTo();
   drawScene();
   drawPlot();
+  syncRecords();
   window.rrView = {
     snapshot: {
       ...state,
@@ -1122,6 +1124,7 @@ function frame(timestamp) {
       render();
     }
   }
+  if (window.bhView?.snapshot || window.skyView?.snapshot) syncRecords();
   musicFrame();
   requestAnimationFrame(frame);
 }
@@ -1171,6 +1174,26 @@ function musicFrame() {
   music.set(musicCue(), muted);
 }
 Object.defineProperty(window, 'musicView', { get: () => ({ cue: musicCue(), ...music.state() }) });
+const records = mountRecords({
+  getLang: () => lang,
+  heroEl: $('title-hero'),
+  artEl: $('title-art'),
+  artNextEl: $('title-art-next'),
+  stageNoteEl: $('title-stage-note'),
+  buttons: [buttonById('records'), buttonById('records-hero')],
+});
+onLang(() => records.refresh());
+function syncRecords() {
+  if (!engine || !state) return;
+  records.sync({
+    story,
+    cs: story && cs ? cs : null,
+    flight: !story ? state : null,
+    bh: window.bhView?.snapshot ?? null,
+    sky: window.skyView?.snapshot ?? null,
+  });
+}
+Object.defineProperty(window, 'recordsView', { get: () => records.view() });
 // ------------------------------------------------------------------ how to play
 // help.js draws the page (a shared file, copied unchanged), help_text.mjs has its words. Whatever was
 // running waits while the page is open and goes on afterwards.
