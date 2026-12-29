@@ -810,6 +810,127 @@ async function walkPanels(newPage, origin) {
   await fresh.close();
 }
 
+/**
+ * Verify (1) zero stage numbers or stage names in visible text, aria-label, or title across all
+ * 6 views (EN/JA x desktop 1280x720, portrait 390x844, landscape 812x375) on both title and
+ * Records modal, and (2) at landscape 812x375 (EN/JA), clock values and card labels stay single-
+ * line and title lines have no 1-2 character orphan wraps.
+ * @param {import('playwright').Browser} br
+ * @param {(p: Page) => void} trackFn
+ * @param {string} origin
+ */
+async function checkRecordsAndLandscapeLayout(br, trackFn, origin) {
+  const STAGE_RE =
+    /(?:stage\s*\d|\u6bb5\u968e\s*\d|deep\s+void|blue\s+pulsar\s+wake|violet\s+beacon|crimson-amber\s+corona|starlight\s+reunion|\u6df1\u3044\u9759\u5bc2|\u84bc\u3044\u8108\u52d5|\u83eb\u306e\u706f\u53f0|\u7d05\u3068\u7425\u73c0\u306e\u51a0|\u661f\u660e\u304b\u308a\u306e\u518d\u4f1a)/i;
+  /** @type {readonly [string, number, number, boolean][]} */
+  const views = [
+    ['pc', 1280, 720, false],
+    ['portrait', 390, 844, true],
+    ['landscape', 812, 375, true],
+  ];
+  for (const [label, width, height, isMobile] of views) {
+    const ctx = await br.newContext({
+      viewport: { width, height },
+      deviceScaleFactor: 1,
+      isMobile,
+      hasTouch: isMobile,
+    });
+    const pg = await ctx.newPage();
+    trackFn(pg);
+    for (const lang of ['en', 'ja']) {
+      await pg.goto(`${origin}/?lang=${lang}`);
+      await pg.waitForFunction(() => window.rrView?.snapshot?.artReady);
+      const inspect = async (/** @type {string} */ phase) => {
+        const res = await pg.evaluate(() => {
+          const attrs = [];
+          for (const el of document.querySelectorAll('[aria-label], [title]')) {
+            const al = el.getAttribute('aria-label');
+            const ti = el.getAttribute('title');
+            if (al) attrs.push(`aria-label=${al}`);
+            if (ti) attrs.push(`title=${ti}`);
+          }
+          const recBtn =
+            document.getElementById('records-hero')?.textContent?.trim() ??
+            document.getElementById('records')?.textContent?.trim() ??
+            '';
+          return {
+            text: document.body.textContent ?? '',
+            attrs,
+            recBtn,
+            stageAttr: document.getElementById('title-hero')?.dataset.stage ?? '',
+          };
+        });
+        const textMatch = res.text.match(STAGE_RE);
+        const attrMatch = res.attrs.find((a) => STAGE_RE.test(a)) ?? null;
+        check(
+          !textMatch && !attrMatch,
+          `${label} ${lang} (${phase}): no stage number/name in text/aria/title (text=${textMatch?.[0] ?? 'none'}, attr=${attrMatch ?? 'none'})`,
+        );
+        check(
+          /\(\d+%\)/.test(res.recBtn),
+          `${label} ${lang} (${phase}): Records button keeps percentage (${res.recBtn})`,
+        );
+        check(
+          res.stageAttr === '0',
+          `${label} ${lang} (${phase}): title banner stage attribute remains active`,
+        );
+      };
+      await inspect('title');
+      if (label === 'landscape') {
+        const wraps = await pg.evaluate(() => {
+          /** @param {Element | null} el */
+          const linesOf = (el) => {
+            if (!el) return [];
+            const range = document.createRange();
+            /** @type {{ top: number, text: string }[]} */
+            const lines = [];
+            const walker = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
+            for (let node = walker.nextNode(); node; node = walker.nextNode()) {
+              const str = node.textContent ?? '';
+              for (let i = 0; i < str.length; i++) {
+                range.setStart(node, i);
+                range.setEnd(node, i + 1);
+                const rect = range.getClientRects()[0];
+                if (!rect || rect.width === 0) continue;
+                const prev = lines[lines.length - 1];
+                if (prev && Math.abs(prev.top - rect.top) < 4) prev.text += str[i];
+                else lines.push({ top: rect.top, text: str[i] });
+              }
+            }
+            return lines.map((l) => l.text.trim()).filter(Boolean);
+          };
+          const sels = [
+            ['h1-1', '#title-hero h1 [data-i18n="introTitle1"]'],
+            ['h1-2', '#title-hero h1 [data-i18n="introTitle2"]'],
+            ['age-rider', '#age-rider'],
+            ['age-twin', '#age-twin'],
+            ['rider-role', '.clockcard.rider .role'],
+            ['twin-role', '.clockcard.twin .role'],
+            ['rider-clock', '.clockcard.rider figcaption span'],
+            ['twin-clock', '.clockcard.twin figcaption span'],
+          ];
+          return sels.map(([key, sel]) => ({
+            key,
+            lines: linesOf(document.querySelector(sel)),
+          }));
+        });
+        for (const item of wraps) {
+          check(
+            item.lines.length === 1,
+            `landscape 812x375 ${lang} ${item.key}: single line without orphan wrap (${JSON.stringify(item.lines)})`,
+          );
+        }
+      }
+      await pg.locator('#records-hero').click();
+      await pg.locator('#tr-records').waitFor({ state: 'visible' });
+      await inspect('records-modal');
+      await pg.locator('#tr-records .trrec-close').click();
+      await pg.locator('#tr-records').waitFor({ state: 'hidden' });
+    }
+    await ctx.close();
+  }
+}
+
 async function run() {
   const started = performance.now(),
     equivalence = await compareWasm(),
@@ -845,6 +966,8 @@ async function run() {
       if (!req.url().startsWith(origin) && !req.url().startsWith('data:')) external.push(req.url());
     });
   };
+  await checkRecordsAndLandscapeLayout(browser, track, origin);
+
   // Before: the original terminal frame, captured as text.
   const before = await context.newPage();
   const terminal = execFileSync('./time-rider', ['--snapshot'], { encoding: 'utf8' });
