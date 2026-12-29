@@ -128,7 +128,7 @@ export const UI = {
 /** @typedef {[Who, Words] | [Who, Words, 'calibrated' | 'uncalibrated']} Line */
 /**
  * A scene of the story; `endings` replaces the lines at Home (one list per ending).
- * @typedef {{id: string, title: Words, heavy?: boolean, lines?: Line[], endings?: Words[][], note?: Words, options: Words[]}} Scene
+ * @typedef {{id: string, title: Words, heavy?: boolean, lines?: Line[], endings?: Line[][], note?: Words, options: Words[]}} Scene
  */
 /** @type {Scene[]} */
 export const SCENES = [
@@ -384,40 +384,106 @@ export const SCENES = [
     endings: [
       // 0: waited for the tanker at Kestrel
       [
-        {
-          en: 'You come down on the pad at last, later than you meant to. The dish mast is dark. The window lamp is not.',
-          ja: 'ようやく発射台に降りる。思っていたより遅くなった。アンテナの柱は暗い。窓のランプは暗くない。',
-        },
-        {
-          en: 'Oren is at the pad in her coat. He is older than you now, and he says so before he says hello.',
-          ja: 'オレンが母さんのコートを着て発射台にいる。いまは彼のほうが年上で、こんにちはより先にそれを言う。',
-        },
-        {
-          en: "Mum's watch, in your pocket, has lost exactly the years you weren't here. You hand it to him slow.",
-          ja: 'ポケットの母さんの時計は、あなたがいなかった年月のぶんだけ遅れている。遅れたまま、彼に渡す。',
-        },
+        [
+          '',
+          {
+            en: 'You come down on the pad at last, later than you meant to. The dish mast is dark. The window lamp is not.',
+            ja: 'ようやく発射台に降りる。思っていたより遅くなった。アンテナの柱は暗い。窓のランプは暗くない。',
+          },
+        ],
+        [
+          '',
+          {
+            en: 'Oren is at the pad in her coat. He is older than you now, and he says so before he says hello.',
+            ja: 'オレンが母さんのコートを着て発射台にいる。いまは彼のほうが年上で、こんにちはより先にそれを言う。',
+          },
+        ],
+        [
+          '',
+          {
+            en: "Mum's watch, in your pocket, has lost exactly the years you weren't here. You hand it to him slow.",
+            ja: 'ポケットの母さんの時計は、あなたがいなかった年月のぶんだけ遅れている。遅れたまま、彼に渡す。',
+          },
+        ],
       ],
       // 1: turned for home at once
       [
-        {
-          en: 'You come in on fumes, a long time before anyone planned for. Nobody is on the pad.',
-          ja: '燃料をほとんど使い切って、誰の予定よりずっと早く帰り着く。発射台には誰もいない。',
-        },
-        {
-          en: 'Then Oren comes running across the field with his glasses in his hand, shouting your name as if the dish could still carry it.',
-          ja: 'それから、オレンが眼鏡を手に持って野原を走ってくる。アンテナがまだ届けてくれるかのように、あなたの名前を叫びながら。',
-        },
-        {
-          en: 'You give him the watch. He holds it to his ear the way she used to and listens to it count out of step with his.',
-          ja: 'あなたは時計を渡す。彼は母さんがしていたように耳に当て、自分の時計とずれて刻む音を聞く。',
-        },
+        [
+          '',
+          {
+            en: 'You come in on fumes, a long time before anyone planned for. Nobody is on the pad.',
+            ja: '燃料をほとんど使い切って、誰の予定よりずっと早く帰り着く。発射台には誰もいない。',
+          },
+        ],
+        [
+          '',
+          {
+            en: 'Then Oren comes running across the field with his glasses in his hand, shouting your name as if the dish could still carry it.',
+            ja: 'それから、オレンが眼鏡を手に持って野原を走ってくる。アンテナがまだ届けてくれるかのように、あなたの名前を叫びながら。',
+          },
+        ],
+        [
+          '',
+          {
+            en: 'You give him the watch. He holds it to his ear the way she used to and listens to it count out of step with his.',
+            ja: 'あなたは時計を渡す。彼は母さんがしていたように耳に当て、自分の時計とずれて刻む音を聞く。',
+          },
+        ],
       ],
     ],
     options: [{ en: 'Fly it again', ja: 'もう一度飛ぶ' }],
   },
 ];
 
+/**
+ * The words of the reading panel itself (web/story-view.mjs).
+ * @type {Record<'en' | 'ja', Record<string, string>>}
+ */
+export const PANEL = {
+  en: {
+    'sc-next': 'Next',
+    'sc-skip': 'Skip to the end',
+    'sc-log': 'Log',
+    'sc-log-close': 'Close the log',
+    'sc-wire': 'on the dish',
+    'sc-note': 'How it works',
+  },
+  ja: {
+    'sc-next': '次へ',
+    'sc-skip': '最後まで飛ばす',
+    'sc-log': '履歴',
+    'sc-log-close': '履歴を閉じる',
+    'sc-wire': '通信の声',
+    'sc-note': 'しくみ',
+  },
+};
+
+/** @type {Record<'en' | 'ja', Record<string, string>>} */
 export const NAMES = {
   en: { oren: 'Oren', vela: 'Vela', hask: 'Hask' },
   ja: { oren: 'オレン', vela: 'ヴェラ', hask: 'ハスク' },
 };
+
+/**
+ * Who speaks, on which side of the panel (the same in every scene), and the scenes where they stand before you: Oren
+ * and Hask are voices on the dish everywhere else. Vela is you.
+ * @type {Record<string, import('./voices.mjs').Cast>}
+ */
+export const CAST = {
+  vela: { side: 'left', here: null },
+  oren: { side: 'right', here: ['pad'] },
+  hask: { side: 'right', here: ['star'] },
+};
+
+/**
+ * The lines of a scene on this path through the trip.
+ * @param {Scene} scene
+ * @param {{ ending: number, calibrated: number }} path the C values of the trip
+ * @returns {Line[]}
+ */
+export function linesOf(scene, { ending, calibrated }) {
+  if (scene.endings) return scene.endings[ending === 0 ? 0 : 1];
+  return (scene.lines ?? []).filter(
+    ([, , when]) => !when || (when === 'calibrated') === Boolean(calibrated),
+  );
+}
