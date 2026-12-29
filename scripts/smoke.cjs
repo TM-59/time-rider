@@ -50,11 +50,37 @@ const check = (value, message) => {
 /** @param {Page} page */
 const snapshot = (page) => page.evaluate(() => window.rrView.snapshot);
 /**
+ * An open scene is captured with its picture in place, not halfway through the fade, and covers the screen, not the page.
  * @param {Page} page
  * @param {string} name
  */
-const capture = (page, name) =>
-  page.screenshot({ path: `docs/images/${name}.jpg`, type: 'jpeg', quality: 86, fullPage: true });
+async function capture(page, name) {
+  const open = await page.locator('#story-scene').isVisible();
+  if (open) {
+    await page.locator('#story-art.ready').waitFor({ state: 'attached' });
+    await page.evaluate(() => {
+      const box = document.getElementById('story-scene');
+      // The first-time ring around the answers never ends; everything else does.
+      for (const motion of box?.getAnimations({ subtree: true }) ?? [])
+        if (Number.isFinite(motion.effect?.getComputedTiming().endTime)) motion.finish();
+    });
+  }
+  await page.screenshot({
+    path: `docs/images/${name}.jpg`,
+    type: 'jpeg',
+    quality: 86,
+    fullPage: !open,
+  });
+}
+/**
+ * Goes to the last page of the open scene, where its answers are.
+ * @param {Page} page
+ * @param {boolean} [skip] in one press; otherwise page after page with Next
+ */
+async function toAnswers(page, skip = true) {
+  const button = page.locator(skip ? '#story-options .skip' : '#story-options .next');
+  while (await button.count()) await button.click();
+}
 /**
  * #131 C6: a figure's state — the bar's fill as a fraction, the wedge's half angle, the mark's tone.
  * @param {Page} page
@@ -509,9 +535,10 @@ async function flyStory(page, choices, shoot) {
             !s.bannerShown;
         }
         if (['gate', 'depot'].includes(s.sceneId)) {
-          // #103 A1: a cleared leg covers the diagram over the scene that opens.
+          // #103 A1: a cleared leg covers the diagram, and the scene opens with it (#169).
           reached[s.sceneId] =
             s.reachShown &&
+            (await page.locator('#story-text .won').isVisible()) &&
             s.reachLog.at(-1)?.kind === 'ok' &&
             s.reachLog.at(-1)?.scene === s.sceneId;
           if (shoot) await capture(page, `story-reach-${s.sceneId}`);
@@ -521,7 +548,9 @@ async function flyStory(page, choices, shoot) {
       }
       if (s.sceneId === 'home') break;
       const option = s.sceneId === 'gate' ? choices.gate : s.sceneId === 'star' ? choices.star : 0;
-      await page.locator('#story-options button').nth(option).click();
+      // The pad is read with Next, one voice a page; the others jump to their answers (#169).
+      await toAnswers(page, s.sceneId !== 'pad');
+      await page.locator('#story-options .answer').nth(option).click();
       phase = 'burn';
       continue;
     }
@@ -597,7 +626,7 @@ async function flyStory(page, choices, shoot) {
       s.reachLog.filter((row) => row.kind === 'fail').length === s.failures,
     `one success per cleared leg, one amber frame per failure (${JSON.stringify(s.reachLog)})`,
   );
-  const ended = await page.locator('#story-text').textContent();
+  const ended = s.sceneText;
   check(
     ended?.includes(choices.star === 0 ? 'The window lamp is not.' : 'You come in on fumes'),
     'the ending of the chosen path',
@@ -705,7 +734,8 @@ async function walkThrough(newPage, origin) {
     `the story lesson starts on the answers (${JSON.stringify(c)})`,
   );
   await capture(fresh, 'coach-story');
-  await fresh.locator('#story-options button').first().click();
+  await toAnswers(fresh);
+  await fresh.locator('#story-options .answer').first().click();
   check(await coachUntil(fresh, '2/4', 1000), 'answering moves the story lesson to Burn');
   await fresh.keyboard.down('w');
   await fresh.clock.runFor(1000);
@@ -1231,8 +1261,17 @@ async function run() {
       s.lang === 'ja' && s.sceneId === 'pad' && s.sceneText?.includes('母さんの時計'),
       'the pad scene in Japanese',
     );
+    // The log lists what has been read, and the switch keeps the line on screen (#169).
+    await pg.locator('#story-options .next').click();
+    await pg.locator('#story-log').click();
     check(
-      (await pg.locator('#story-options button').first().textContent()) === '発進する',
+      (await pg.locator('#story-history .row').count()) === 2,
+      'the log lists the two lines read',
+    );
+    await pg.locator('#story-log').click();
+    await toAnswers(pg);
+    check(
+      (await pg.locator('#story-options .answer').first().textContent()) === '発進する',
       'the answer in Japanese',
     );
     await capture(pg, 'story-ja');
@@ -1345,10 +1384,6 @@ async function run() {
       `the view from the window in Japanese (${JSON.stringify(window3)})`,
     );
     check(words.mute === '音楽を消す', 'the mute button is named in Japanese');
-    check(
-      (await pg.locator('#story-options').getAttribute('data-more')) === '続きは下に ↓',
-      'the story cue for hidden words is in Japanese',
-    );
     // #112: the two clocks and the engine's Pause and Back to Earth follow the switch, without English marks.
     const clocks = await pg.evaluate(() => {
       const text = (/** @type {string} */ sel) => document.querySelector(sel)?.textContent ?? '';
@@ -1729,33 +1764,12 @@ async function run() {
       parseFloat(getComputedStyle(document.querySelector('#meter-ly') ?? document.body).fontSize),
     );
     check(unit >= 14, `${w}x${h} the corner meter's unit is ${unit}px`);
-    // #113: words hidden under the pinned choices are marked with the cue; read to the end, the mark goes and the
-    // last line sits above the choices.
-    const more = await mobile.evaluate(() => {
-      const box = /** @type {HTMLElement} */ (document.getElementById('story-scene'));
-      const options = /** @type {HTMLElement} */ (document.getElementById('story-options'));
-      const before = {
-        hidden: box.scrollHeight - box.clientHeight,
-        more: box.classList.contains('more'),
-        cue: getComputedStyle(options, '::before').content,
-      };
-      box.scrollTop = box.scrollHeight;
-      box.dispatchEvent(new Event('scroll'));
-      const last = document.getElementById('story-text')?.lastElementChild?.getBoundingClientRect();
-      const after = {
-        more: box.classList.contains('more'),
-        gap: Math.round(options.getBoundingClientRect().top - (last?.bottom ?? 0)),
-      };
-      box.scrollTop = 0;
-      box.dispatchEvent(new Event('scroll'));
-      return { before, after };
+    // #169: one page at a time, nothing hidden under the choices (this replaces the cue of #113).
+    const hidden = await mobile.evaluate(() => {
+      const text = document.getElementById('story-text');
+      return text ? text.scrollHeight - text.clientHeight : -1;
     });
-    check(
-      (more.before.hidden <= 4 || (more.before.more && more.before.cue.includes('More below'))) &&
-        !more.after.more &&
-        more.after.gap >= 0,
-      `${w}x${h} hidden story words are marked and readable to the end (${JSON.stringify(more)})`,
-    );
+    check(hidden >= 0 && hidden <= 1, `${w}x${h} no story words are hidden (${hidden}px)`);
     if (w === 390) {
       await mobile.locator('#story-scene').scrollIntoViewIfNeeded();
       await capture(mobile, 'story-mobile');
