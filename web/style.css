@@ -1968,7 +1968,7 @@ footer > span:last-child {
 }
 .trrec-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(min(300px, 100%), 1fr));
   gap: 10px;
 }
 .trrec-item {
@@ -1985,10 +1985,33 @@ footer > span:last-child {
   background: #10142a;
   color: #b7c2da;
 }
-.trrec-icon {
+/* A card's picture stands on light ground, so that the black shape of a locked one reads. */
+.trrec-art {
+  position: relative;
   flex: none;
-  width: 32px;
-  height: 32px;
+  width: 100px;
+  height: 78px;
+  padding: 6px;
+  border-radius: 8px;
+  background: radial-gradient(circle at 50% 42%, #dfe9ea, #a9bfc6);
+}
+.trrec-shape {
+  display: block;
+  width: 88px;
+  height: 66px;
+  background: url("./art/collection.webp") 0 0 / 600% 300%;
+}
+.trrec-item.locked .trrec-shape {
+  filter: brightness(0);
+}
+.trrec-art svg {
+  position: absolute;
+  right: 3px;
+  bottom: 3px;
+  padding: 2px;
+  border-radius: 5px;
+  color: #f4f7f5;
+  background: #22343ccc;
 }
 .trrec-copy {
   min-width: 0;
@@ -2090,9 +2113,13 @@ body:has(#story-scene:not([hidden])) .topbar {
   align-items: center;
   gap: 12px;
 }
+/* On a dark plate, so that a name over a bright picture still reads. */
 #story-title {
-  font-size: 18px;
   margin: 0;
+  padding: 4px 10px;
+  border-radius: 8px;
+  background: #0b1420b3;
+  font-size: 18px;
   font-weight: 600;
 }
 #story-count {
@@ -2109,16 +2136,12 @@ body:has(#story-scene:not([hidden])) .topbar {
   min-height: 44px;
   padding: 6px 14px;
   font-size: 14px;
+  background: #0b1420b3;
   white-space: nowrap;
 }
 #story-text {
-/* On a dark plate, so that a name over a bright picture still reads. */
   flex: 0 1 auto;
   min-height: 0;
-  padding: 4px 10px;
-  border-radius: 8px;
-  background: #0b1420b3;
-  font-size: 18px;
   overflow: auto;
   margin-top: auto;
 }
@@ -2129,6 +2152,7 @@ body:has(#story-scene:not([hidden])) .topbar {
 }
 .voice-words {
   margin: 0;
+  font-size: 18px;
   line-height: 1.6;
   text-wrap: pretty;
 }
@@ -2136,7 +2160,6 @@ body:has(#story-scene:not([hidden])) .topbar {
 .sheet.voice {
   grid-template-columns: 104px minmax(0, 1fr);
   grid-template-rows: auto 1fr;
-  background: #0b1420b3;
   column-gap: 22px;
   align-items: start;
 }
@@ -2313,6 +2336,10 @@ body:has(#story-scene:not([hidden])) .topbar {
 #story-scene.heavy .voice-words {
   border-color: #8fa0ac;
 }
+/* The portrait goes quiet with the scene. */
+#story-scene.heavy .voice-face {
+  filter: saturate(0.3) brightness(0.8);
+}
 #story-scene.heavy .voice-name {
   background: #c9d2d9;
 }
@@ -2336,10 +2363,6 @@ body:has(#story-scene:not([hidden])) .topbar {
 }
 #story-options button {
   display: grid;
-/* The portrait goes quiet with the scene. */
-#story-scene.heavy .voice-face {
-  filter: saturate(0.3) brightness(0.8);
-}
   place-content: center;
   min-height: 48px;
   padding-block: 8px;

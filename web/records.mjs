@@ -10,7 +10,7 @@ export const STORAGE_KEY = 'time-rider.records.v1';
  * @typedef {object} RecordDef
  * @property {string} id
  * @property {ShelfId} shelf
- * @property {string} icon
+ * @property {boolean} [sealed] its shape would tell how the story ends
  */
 
 /** @type {readonly { id: ShelfId }[]} */
@@ -18,22 +18,22 @@ export const SHELVES = [{ id: 'story' }, { id: 'observatory' }];
 
 /** @type {readonly RecordDef[]} */
 export const CATALOG = [
-  { id: 'leg-1', shelf: 'story', icon: 'gate' },
-  { id: 'leg-2', shelf: 'story', icon: 'depot' },
-  { id: 'leg-3', shelf: 'story', icon: 'star' },
-  { id: 'leg-4', shelf: 'story', icon: 'buoy' },
-  { id: 'leg-5', shelf: 'story', icon: 'earth' },
-  { id: 'choice-calib', shelf: 'story', icon: 'dish' },
-  { id: 'choice-press', shelf: 'story', icon: 'dust' },
-  { id: 'ending-wait', shelf: 'story', icon: 'clamp' },
-  { id: 'ending-turn', shelf: 'story', icon: 'turn' },
-  { id: 'clean-run', shelf: 'story', icon: 'seal' },
-  { id: 'flight-star', shelf: 'observatory', icon: 'rocket' },
-  { id: 'demo-flip', shelf: 'observatory', icon: 'flip' },
-  { id: 'bh-rosette', shelf: 'observatory', icon: 'orbit' },
-  { id: 'bh-light-graze', shelf: 'observatory', icon: 'bend' },
-  { id: 'bh-light-capture', shelf: 'observatory', icon: 'hole' },
-  { id: 'sky-ultra', shelf: 'observatory', icon: 'cone' },
+  { id: 'leg-1', shelf: 'story' },
+  { id: 'leg-2', shelf: 'story' },
+  { id: 'leg-3', shelf: 'story' },
+  { id: 'leg-4', shelf: 'story' },
+  { id: 'leg-5', shelf: 'story' },
+  { id: 'choice-calib', shelf: 'story' },
+  { id: 'choice-press', shelf: 'story' },
+  { id: 'ending-wait', shelf: 'story', sealed: true },
+  { id: 'ending-turn', shelf: 'story', sealed: true },
+  { id: 'clean-run', shelf: 'story' },
+  { id: 'flight-star', shelf: 'observatory' },
+  { id: 'demo-flip', shelf: 'observatory' },
+  { id: 'bh-rosette', shelf: 'observatory' },
+  { id: 'bh-light-graze', shelf: 'observatory' },
+  { id: 'bh-light-capture', shelf: 'observatory' },
+  { id: 'sky-ultra', shelf: 'observatory' },
 ];
 
 const KNOWN_IDS = new Set(CATALOG.map((item) => item.id));
@@ -109,38 +109,30 @@ export function serializeStored(ids) {
   return JSON.stringify({ version: 1, unlocked: [...ids] });
 }
 
+/** The sheet of card pictures: one cell per record in the order of CATALOG, then the closed book that sealed cards share. */
+const SHEET = { columns: 6, rows: 3 };
+export const SEALED_CELL = CATALOG.length;
+
 /**
- * Pure geometric inline SVG glyph (no emoji, no external fonts).
- * @param {string} kind
- * @param {boolean} locked
+ * Which cell of the sheet a card shows. A locked card shows the same cell painted black, and a card whose
+ * shape would give the ending away shows the closed book until it is open.
+ * @param {string} id
+ * @param {boolean} unlocked
  */
-export function iconSvg(kind, locked) {
-  const stroke = locked ? '#8d99b8' : '#7fd8ff';
-  const accent = locked ? '#606c8a' : '#f2c14e';
-  if (locked) {
-    return `<svg viewBox="0 0 36 36" width="32" height="32" aria-hidden="true"><rect x="3" y="3" width="30" height="30" rx="7" fill="#12162d" stroke="#2f3866" stroke-width="1.5"/><path d="M13 17v-3.5a5 5 0 0 1 10 0V17" fill="none" stroke="${stroke}" stroke-width="2" stroke-linecap="round"/><rect x="10.5" y="16.5" width="15" height="11" rx="2.5" fill="#1b2242" stroke="${stroke}" stroke-width="1.8"/><circle cx="18" cy="21.5" r="1.6" fill="${accent}"/><path d="M18 23v2.4" stroke="${accent}" stroke-width="1.6" stroke-linecap="round"/></svg>`;
-  }
-  /** @type {Record<string, string>} */
-  const shapes = {
-    gate: `<path d="M11 26V12h14v14" fill="none" stroke="${stroke}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="18" cy="18" r="2.5" fill="${accent}"/>`,
-    depot: `<rect x="10" y="12" width="16" height="12" rx="2" fill="none" stroke="${stroke}" stroke-width="2"/><path d="M14 16h8M14 20h5" stroke="${accent}" stroke-width="2" stroke-linecap="round"/>`,
-    star: `<polygon points="18,9 20.5,15 27,15.5 22,19.8 23.5,26.2 18,22.8 12.5,26.2 14,19.8 9,15.5 15.5,15" fill="${accent}" stroke="${stroke}" stroke-width="1.2" stroke-linejoin="round"/>`,
-    buoy: `<circle cx="18" cy="18" r="6" fill="none" stroke="${stroke}" stroke-width="2"/><circle cx="18" cy="18" r="2.2" fill="${accent}"/><path d="M18 8v4M18 24v4" stroke="${stroke}" stroke-width="1.8" stroke-linecap="round"/>`,
-    earth: `<circle cx="18" cy="18" r="8" fill="none" stroke="${stroke}" stroke-width="2"/><ellipse cx="18" cy="18" rx="4" ry="8" fill="none" stroke="${accent}" stroke-width="1.5"/><path d="M10 18h16" stroke="${stroke}" stroke-width="1.5"/>`,
-    dish: `<path d="M11 14a9 9 0 0 0 11 11" fill="none" stroke="${stroke}" stroke-width="2.2" stroke-linecap="round"/><path d="M18 18l5-5" stroke="${accent}" stroke-width="2" stroke-linecap="round"/><circle cx="24" cy="12" r="2" fill="${accent}"/>`,
-    dust: `<path d="M9 22l18-8" stroke="${stroke}" stroke-width="2" stroke-linecap="round"/><circle cx="12" cy="13" r="1.6" fill="${accent}"/><circle cx="24" cy="23" r="1.6" fill="${accent}"/><circle cx="19" cy="11" r="1.4" fill="${accent}"/>`,
-    clamp: `<path d="M10 14h6v8h-6M26 14h-6v8h6" fill="none" stroke="${stroke}" stroke-width="2" stroke-linejoin="round"/><circle cx="18" cy="18" r="2.2" fill="${accent}"/>`,
-    turn: `<path d="M12 24V14a6 6 0 0 1 12 0v6" fill="none" stroke="${accent}" stroke-width="2.2" stroke-linecap="round"/><path d="M21 17l3 3 3-3" fill="none" stroke="${stroke}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>`,
-    seal: `<circle cx="18" cy="18" r="8.5" fill="none" stroke="${accent}" stroke-width="2"/><path d="M14 18.5l2.8 2.8L22.5 15" fill="none" stroke="${stroke}" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>`,
-    rocket: `<path d="M18 9c4 3 5 7 5 12h-10c0-5 1-9 5-12Z" fill="none" stroke="${stroke}" stroke-width="2" stroke-linejoin="round"/><circle cx="18" cy="16" r="2" fill="${accent}"/><path d="M15 21l-2 5M21 21l2 5" stroke="${accent}" stroke-width="1.8" stroke-linecap="round"/>`,
-    flip: `<path d="M10 23c2-9 6-9 8-14M18 9c2 5 6 5 8 14" fill="none" stroke="${stroke}" stroke-width="2" stroke-linecap="round"/><circle cx="18" cy="15" r="2.2" fill="${accent}"/>`,
-    orbit: `<ellipse cx="18" cy="18" rx="9" ry="5" transform="rotate(-25 18 18)" fill="none" stroke="${stroke}" stroke-width="1.8"/><ellipse cx="18" cy="18" rx="9" ry="5" transform="rotate(25 18 18)" fill="none" stroke="${accent}" stroke-width="1.8"/><circle cx="18" cy="18" r="2.5" fill="#090c1a" stroke="${stroke}" stroke-width="1.4"/>`,
-    bend: `<circle cx="18" cy="20" r="4" fill="#090c1a" stroke="${stroke}" stroke-width="1.8"/><path d="M8 14c5 0 7-4 10-4s6 5 10 9" fill="none" stroke="${accent}" stroke-width="2" stroke-linecap="round"/>`,
-    hole: `<circle cx="18" cy="18" r="6.5" fill="#080a16" stroke="${accent}" stroke-width="2"/><path d="M9 12c4 1 6 3 7 6" fill="none" stroke="${stroke}" stroke-width="2" stroke-linecap="round"/>`,
-    cone: `<path d="M10 18l16-8v16Z" fill="none" stroke="${stroke}" stroke-width="2" stroke-linejoin="round"/><circle cx="22" cy="18" r="2.2" fill="${accent}"/><circle cx="18" cy="16" r="1.4" fill="${accent}"/>`,
-  };
-  return `<svg viewBox="0 0 36 36" width="32" height="32" aria-hidden="true"><rect x="3" y="3" width="30" height="30" rx="7" fill="#171f42" stroke="#425492" stroke-width="1.5"/>${shapes[kind] ?? shapes.seal}</svg>`;
+export function cardCell(id, unlocked) {
+  const at = CATALOG.findIndex((item) => item.id === id);
+  return !unlocked && CATALOG[at].sealed ? SEALED_CELL : at;
 }
+
+/** @param {number} cell */
+function cardArt(cell) {
+  const x = ((cell % SHEET.columns) * 100) / (SHEET.columns - 1);
+  const y = (Math.floor(cell / SHEET.columns) * 100) / (SHEET.rows - 1);
+  return `<i class="trrec-shape" style="background-position:${x}% ${y}%"></i>`;
+}
+
+const PADLOCK =
+  '<svg viewBox="0 0 20 20" width="20" height="20"><path d="M6 9V6.5a4 4 0 0 1 8 0V9" fill="none" stroke="currentColor" stroke-width="2"/><rect x="4" y="9" width="12" height="8" rx="2" fill="currentColor"/></svg>';
 
 /**
  * Pure records store (works in Node tests and browser).
@@ -239,7 +231,7 @@ export function createRecordsStore(storage) {
         const text = dict.items[item.id];
         return {
           id: item.id,
-          icon: item.icon,
+          cell: cardCell(item.id, unlocked),
           unlocked,
           title: unlocked ? text.title : '???',
           body: unlocked ? text.desc : text.hint,
@@ -366,7 +358,7 @@ export function mountRecords(options) {
                   .map(
                     (item) => `
                   <article class="trrec-item ${item.unlocked ? 'unlocked' : 'locked'}">
-                    <div class="trrec-icon">${iconSvg(item.icon, !item.unlocked)}</div>
+                    <div class="trrec-art" aria-hidden="true">${cardArt(item.cell)}${item.unlocked ? '' : PADLOCK}</div>
                     <div class="trrec-copy">
                       <h4 class="trrec-item-title">${item.title}</h4>
                       <p class="trrec-item-desc">${item.body}</p>
