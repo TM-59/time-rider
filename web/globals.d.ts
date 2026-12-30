@@ -90,7 +90,12 @@ type RiderSnapshot = RiderState & {
   samples: number;
   story: boolean;
   sceneId: string | null;
-  sceneText: string | null;
+  /** the words of every page of the open scene */
+  sceneText: string;
+  /** the page of the open scene, null when no scene is open */
+  reading: ReturnType<
+    ReturnType<typeof import('./story-view.mjs')['createStoryView']>['view']
+  > | null;
   bannerShown: boolean;
   heavyLog: HeavyRow[];
   reachLog: ReachRow[];
@@ -268,5 +273,15 @@ interface Window {
   bhView: { snapshot: OrbitSnapshot };
   skyView: { snapshot: SkySnapshot };
   musicView: MusicView;
+  readonly recordsView?: {
+    unlocked: number;
+    total: number;
+    percent: number;
+    stage: number;
+    stageCount: number;
+    stageSrc: string;
+    open: boolean;
+    previewStage(idx: number | null): void;
+  };
   __tmGate: TmGate;
 }

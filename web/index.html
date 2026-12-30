@@ -12,11 +12,13 @@
 <header class="topbar">
   <a class="brand" href="./" aria-label="Relativity Rider home"><span class="brandmark" aria-hidden="true">γ</span> RELATIVITY <strong>RIDER</strong></a>
   <span class="eyebrow" data-i18n="eyebrow">A SPACETIME OBSERVATORY</span>
-  <span class="top-actions"><button id="lang" class="lang" type="button" lang="ja" aria-label="Switch the story to Japanese">日本語</button><button id="help" type="button" data-i18n="howto">How to play</button><a class="about-link" href="#field-notes"><span data-i18n="about">How it works</span> <span aria-hidden="true">↘</span></a><button type="button" id="mute" aria-pressed="false" aria-label="Mute music" title="Music on · M mutes">♪</button></span>
+  <span class="top-actions"><button id="lang" class="lang" type="button" lang="ja" aria-label="Switch the story to Japanese">日本語</button><button id="records" type="button" data-i18n="records">Records</button><button id="help" type="button" data-i18n="howto">How to play</button><a class="about-link" href="#field-notes"><span data-i18n="about">How it works</span> <span aria-hidden="true">↘</span></a><button type="button" id="mute" aria-pressed="false" aria-label="Mute music" title="Music on · M mutes">♪</button></span>
 </header>
 <main>
-  <section class="intro">
-    <div><p class="eyebrow" data-i18n="trip">01 / THE TRIP</p><h1><span data-i18n="introTitle1">Fly to a star 4.2 ly away.</span><br><em data-i18n="introTitle2">Stop there, younger than your twin.</em></h1></div>
+  <section class="intro" id="title-hero" data-stage="0">
+    <div id="title-art" class="title-art" aria-hidden="true"></div>
+    <div id="title-art-next" class="title-art title-art-next" aria-hidden="true"></div>
+    <div class="intro-copy"><p class="eyebrow" data-i18n="trip">01 / THE TRIP</p><h1><span data-i18n="introTitle1">Fly to a star 4.2 ly away.</span><br><em data-i18n="introTitle2">Stop there, younger than your twin.</em></h1><div class="hero-meta-row"><button type="button" id="records-hero" class="records-hero-btn" data-i18n="records">Records</button></div></div>
     <section class="crew" aria-label="The two clocks">
       <figure class="clockcard rider">
         <img id="rider-portrait" src="art/rider-portrait.png" alt="Vela, a fox pilot in a round space helmet" width="88" height="88">
@@ -45,7 +47,7 @@
           <div class="meter-row clocks"><span class="meter-clock">τ <strong id="meter-tau" class="meter-vela">0.00</strong></span><span class="meter-clock">t <strong id="meter-t" class="meter-oren">0.00</strong></span></div>
         </div>
         <div id="reach" hidden aria-hidden="true"><div id="reach-rain"></div><b id="reach-big"></b><span id="reach-sub"></span></div>
-        <section id="story-scene" hidden aria-live="polite" aria-labelledby="story-title"><h3 id="story-title">The Long Echo</h3><div id="story-text"></div><div id="story-options"></div></section>
+        <section id="story-scene" hidden aria-labelledby="story-title"><div id="story-art" aria-hidden="true"></div><div id="story-head"><div><h3 id="story-title">The Long Echo</h3></div><span id="story-count"></span><button type="button" id="story-log">Log</button></div><div id="story-text" aria-live="polite"></div><div id="story-options"></div><div id="story-history" hidden></div></section>
       </div>
       <section class="legend" aria-label="Legend" data-i18n-label="legend">
         <span><i class="key world"></i> <span data-i18n="keyWorld">rocket worldline (computed)</span></span>

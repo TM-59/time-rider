@@ -58,6 +58,9 @@ It has the terminal version, CSV/SVG/GIF output, and a browser spacetime-diagram
 
 - `src/courier.c` is the story's round trip (Earth → gate 0.8 → depot 2.0 → Kestrel 4.2 → midway buoy 2.0 → Earth). The rocket moves only through `rocket_step` (thrust ±1 g, braking, coasting).
   The story numbers (fuel, waiting, display wobble, leak, rescue) can be removed with `CE_*` bits. The scene text is in `web/story.mjs` (English and Japanese).
+- One page carries one voice (#169). `web/voices.mjs` cuts the lines into pages (`say`, `voice` = only heard on the dish, `narrate`, `system`, `result`) and `web/story-view.mjs` draws them.
+  Write a speaker as the first item of the line, never inside the words, and keep speech out of narration: `make voices-check` fails on both. `CAST` in `web/story.mjs` says who stands where.
+  `make voices-smoke` (local) reads every page on a desktop and on a phone held both ways; add a new scene to its list.
 - `make story` writes docs/narrative/{play-order,ablation,tension}.json, and `make test` recomputes the rows and enforces a character-for-character match and no duplicate seeds.
   If the numbers change, rewrite them with `make story` and pass `[mech]`, `[beat]` and `[choice]` in `tests/test_courier.c`. They must also match byte for byte on CI (Debian 13).
 - Heavy scenes (dust, Kestrel, silence) are dark still panels and show no arrival banner (`[quiet]` and the smoke).
@@ -80,6 +83,8 @@ It has the terminal version, CSV/SVG/GIF output, and a browser spacetime-diagram
 Original artwork generated with a local Stable Diffusion 1.5 (stable-diffusion.cpp, CPU, no API key)
 (the space background and the portraits of the two foxes) is allowed. It is drawn as the spacetime diagram background, the clock cards and the markers on the world lines.
 No names or designs from existing works, real people, third-party images, external audio or external fonts. Keep the distribution, artwork included, at 10,000,000 B or less.
+The scene pictures and portraits of the story (`assets/art/scene-*.jpg`, `assets/art/face-*.jpg`, #169) are original too, made with an open model.
+They load when their scene opens, never at the start, and the scene reads on without them.
 
 ## Instrument figures (#131 C6)
 

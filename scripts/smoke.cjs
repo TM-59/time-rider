@@ -50,11 +50,37 @@ const check = (value, message) => {
 /** @param {Page} page */
 const snapshot = (page) => page.evaluate(() => window.rrView.snapshot);
 /**
+ * An open scene is captured with its picture in place, not halfway through the fade, and covers the screen, not the page.
  * @param {Page} page
  * @param {string} name
  */
-const capture = (page, name) =>
-  page.screenshot({ path: `docs/images/${name}.jpg`, type: 'jpeg', quality: 86, fullPage: true });
+async function capture(page, name) {
+  const open = await page.locator('#story-scene').isVisible();
+  if (open) {
+    await page.locator('#story-art.ready').waitFor({ state: 'attached' });
+    await page.evaluate(() => {
+      const box = document.getElementById('story-scene');
+      // The first-time ring around the answers never ends; everything else does.
+      for (const motion of box?.getAnimations({ subtree: true }) ?? [])
+        if (Number.isFinite(motion.effect?.getComputedTiming().endTime)) motion.finish();
+    });
+  }
+  await page.screenshot({
+    path: `docs/images/${name}.jpg`,
+    type: 'jpeg',
+    quality: 86,
+    fullPage: !open,
+  });
+}
+/**
+ * Goes to the last page of the open scene, where its answers are.
+ * @param {Page} page
+ * @param {boolean} [skip] in one press; otherwise page after page with Next
+ */
+async function toAnswers(page, skip = true) {
+  const button = page.locator(skip ? '#story-options .skip' : '#story-options .next');
+  while (await button.count()) await button.click();
+}
 /**
  * #131 C6: a figure's state — the bar's fill as a fraction, the wedge's half angle, the mark's tone.
  * @param {Page} page
@@ -504,14 +530,15 @@ async function flyStory(page, choices, shoot) {
         const box = page.locator('#story-scene');
         if (['dust', 'star', 'silence'].includes(s.sceneId)) {
           heavy[s.sceneId] =
-            (await box.getAttribute('class')) === 'heavy' &&
+            /\bheavy\b/.test((await box.getAttribute('class')) ?? '') &&
             (await page.locator('#banner').isHidden()) &&
             !s.bannerShown;
         }
         if (['gate', 'depot'].includes(s.sceneId)) {
-          // #103 A1: a cleared leg covers the diagram over the scene that opens.
+          // #103 A1: a cleared leg covers the diagram, and the scene opens with it (#169).
           reached[s.sceneId] =
             s.reachShown &&
+            (await page.locator('#story-text .won').isVisible()) &&
             s.reachLog.at(-1)?.kind === 'ok' &&
             s.reachLog.at(-1)?.scene === s.sceneId;
           if (shoot) await capture(page, `story-reach-${s.sceneId}`);
@@ -519,9 +546,15 @@ async function flyStory(page, choices, shoot) {
         if (shoot) await capture(page, `story-${s.sceneId}`);
         else if (s.sceneId === 'home') await capture(page, 'story-home-turned');
       }
-      if (s.sceneId === 'home') break;
+      if (s.sceneId === 'home') {
+        // What the trip won and cost is on the last page (#169).
+        await toAnswers(page);
+        break;
+      }
       const option = s.sceneId === 'gate' ? choices.gate : s.sceneId === 'star' ? choices.star : 0;
-      await page.locator('#story-options button').nth(option).click();
+      // The pad is read with Next, one voice a page; the others jump to their answers (#169).
+      await toAnswers(page, s.sceneId !== 'pad');
+      await page.locator('#story-options .answer').nth(option).click();
       phase = 'burn';
       continue;
     }
@@ -597,7 +630,7 @@ async function flyStory(page, choices, shoot) {
       s.reachLog.filter((row) => row.kind === 'fail').length === s.failures,
     `one success per cleared leg, one amber frame per failure (${JSON.stringify(s.reachLog)})`,
   );
-  const ended = await page.locator('#story-text').textContent();
+  const ended = s.sceneText;
   check(
     ended?.includes(choices.star === 0 ? 'The window lamp is not.' : 'You come in on fumes'),
     'the ending of the chosen path',
@@ -705,7 +738,8 @@ async function walkThrough(newPage, origin) {
     `the story lesson starts on the answers (${JSON.stringify(c)})`,
   );
   await capture(fresh, 'coach-story');
-  await fresh.locator('#story-options button').first().click();
+  await toAnswers(fresh);
+  await fresh.locator('#story-options .answer').first().click();
   check(await coachUntil(fresh, '2/4', 1000), 'answering moves the story lesson to Burn');
   await fresh.keyboard.down('w');
   await fresh.clock.runFor(1000);
@@ -810,6 +844,127 @@ async function walkPanels(newPage, origin) {
   await fresh.close();
 }
 
+/**
+ * Verify (1) zero stage numbers or stage names in visible text, aria-label, or title across all
+ * 6 views (EN/JA x desktop 1280x720, portrait 390x844, landscape 812x375) on both title and
+ * Records modal, and (2) at landscape 812x375 (EN/JA), clock values and card labels stay single-
+ * line and title lines have no 1-2 character orphan wraps.
+ * @param {import('playwright').Browser} br
+ * @param {(p: Page) => void} trackFn
+ * @param {string} origin
+ */
+async function checkRecordsAndLandscapeLayout(br, trackFn, origin) {
+  const STAGE_RE =
+    /(?:stage\s*\d|\u6bb5\u968e\s*\d|deep\s+void|blue\s+pulsar\s+wake|violet\s+beacon|crimson-amber\s+corona|starlight\s+reunion|\u6df1\u3044\u9759\u5bc2|\u84bc\u3044\u8108\u52d5|\u83eb\u306e\u706f\u53f0|\u7d05\u3068\u7425\u73c0\u306e\u51a0|\u661f\u660e\u304b\u308a\u306e\u518d\u4f1a)/i;
+  /** @type {readonly [string, number, number, boolean][]} */
+  const views = [
+    ['pc', 1280, 720, false],
+    ['portrait', 390, 844, true],
+    ['landscape', 812, 375, true],
+  ];
+  for (const [label, width, height, isMobile] of views) {
+    const ctx = await br.newContext({
+      viewport: { width, height },
+      deviceScaleFactor: 1,
+      isMobile,
+      hasTouch: isMobile,
+    });
+    const pg = await ctx.newPage();
+    trackFn(pg);
+    for (const lang of ['en', 'ja']) {
+      await pg.goto(`${origin}/?lang=${lang}`);
+      await pg.waitForFunction(() => window.rrView?.snapshot?.artReady);
+      const inspect = async (/** @type {string} */ phase) => {
+        const res = await pg.evaluate(() => {
+          const attrs = [];
+          for (const el of document.querySelectorAll('[aria-label], [title]')) {
+            const al = el.getAttribute('aria-label');
+            const ti = el.getAttribute('title');
+            if (al) attrs.push(`aria-label=${al}`);
+            if (ti) attrs.push(`title=${ti}`);
+          }
+          const recBtn =
+            document.getElementById('records-hero')?.textContent?.trim() ??
+            document.getElementById('records')?.textContent?.trim() ??
+            '';
+          return {
+            text: document.body.textContent ?? '',
+            attrs,
+            recBtn,
+            stageAttr: document.getElementById('title-hero')?.dataset.stage ?? '',
+          };
+        });
+        const textMatch = res.text.match(STAGE_RE);
+        const attrMatch = res.attrs.find((a) => STAGE_RE.test(a)) ?? null;
+        check(
+          !textMatch && !attrMatch,
+          `${label} ${lang} (${phase}): no stage number/name in text/aria/title (text=${textMatch?.[0] ?? 'none'}, attr=${attrMatch ?? 'none'})`,
+        );
+        check(
+          /\(\d+%\)/.test(res.recBtn),
+          `${label} ${lang} (${phase}): Records button keeps percentage (${res.recBtn})`,
+        );
+        check(
+          res.stageAttr === '0',
+          `${label} ${lang} (${phase}): title banner stage attribute remains active`,
+        );
+      };
+      await inspect('title');
+      if (label === 'landscape') {
+        const wraps = await pg.evaluate(() => {
+          /** @param {Element | null} el */
+          const linesOf = (el) => {
+            if (!el) return [];
+            const range = document.createRange();
+            /** @type {{ top: number, text: string }[]} */
+            const lines = [];
+            const walker = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
+            for (let node = walker.nextNode(); node; node = walker.nextNode()) {
+              const str = node.textContent ?? '';
+              for (let i = 0; i < str.length; i++) {
+                range.setStart(node, i);
+                range.setEnd(node, i + 1);
+                const rect = range.getClientRects()[0];
+                if (!rect || rect.width === 0) continue;
+                const prev = lines[lines.length - 1];
+                if (prev && Math.abs(prev.top - rect.top) < 4) prev.text += str[i];
+                else lines.push({ top: rect.top, text: str[i] });
+              }
+            }
+            return lines.map((l) => l.text.trim()).filter(Boolean);
+          };
+          const sels = [
+            ['h1-1', '#title-hero h1 [data-i18n="introTitle1"]'],
+            ['h1-2', '#title-hero h1 [data-i18n="introTitle2"]'],
+            ['age-rider', '#age-rider'],
+            ['age-twin', '#age-twin'],
+            ['rider-role', '.clockcard.rider .role'],
+            ['twin-role', '.clockcard.twin .role'],
+            ['rider-clock', '.clockcard.rider figcaption span'],
+            ['twin-clock', '.clockcard.twin figcaption span'],
+          ];
+          return sels.map(([key, sel]) => ({
+            key,
+            lines: linesOf(document.querySelector(sel)),
+          }));
+        });
+        for (const item of wraps) {
+          check(
+            item.lines.length === 1,
+            `landscape 812x375 ${lang} ${item.key}: single line without orphan wrap (${JSON.stringify(item.lines)})`,
+          );
+        }
+      }
+      await pg.locator('#records-hero').click();
+      await pg.locator('#tr-records').waitFor({ state: 'visible' });
+      await inspect('records-modal');
+      await pg.locator('#tr-records .trrec-close').click();
+      await pg.locator('#tr-records').waitFor({ state: 'hidden' });
+    }
+    await ctx.close();
+  }
+}
+
 async function run() {
   const started = performance.now(),
     equivalence = await compareWasm(),
@@ -845,6 +1000,8 @@ async function run() {
       if (!req.url().startsWith(origin) && !req.url().startsWith('data:')) external.push(req.url());
     });
   };
+  await checkRecordsAndLandscapeLayout(browser, track, origin);
+
   // Before: the original terminal frame, captured as text.
   const before = await context.newPage();
   const terminal = execFileSync('./time-rider', ['--snapshot'], { encoding: 'utf8' });
@@ -1108,8 +1265,17 @@ async function run() {
       s.lang === 'ja' && s.sceneId === 'pad' && s.sceneText?.includes('母さんの時計'),
       'the pad scene in Japanese',
     );
+    // The log lists what has been read, and the switch keeps the line on screen (#169).
+    await pg.locator('#story-options .next').click();
+    await pg.locator('#story-log').click();
     check(
-      (await pg.locator('#story-options button').first().textContent()) === '発進する',
+      (await pg.locator('#story-history .row').count()) === 2,
+      'the log lists the two lines read',
+    );
+    await pg.locator('#story-log').click();
+    await toAnswers(pg);
+    check(
+      (await pg.locator('#story-options .answer').first().textContent()) === '発進する',
       'the answer in Japanese',
     );
     await capture(pg, 'story-ja');
@@ -1222,10 +1388,6 @@ async function run() {
       `the view from the window in Japanese (${JSON.stringify(window3)})`,
     );
     check(words.mute === '音楽を消す', 'the mute button is named in Japanese');
-    check(
-      (await pg.locator('#story-options').getAttribute('data-more')) === '続きは下に ↓',
-      'the story cue for hidden words is in Japanese',
-    );
     // #112: the two clocks and the engine's Pause and Back to Earth follow the switch, without English marks.
     const clocks = await pg.evaluate(() => {
       const text = (/** @type {string} */ sel) => document.querySelector(sel)?.textContent ?? '';
@@ -1378,7 +1540,11 @@ async function run() {
       'how to play reads in Japanese',
     );
     check(
-      (await pg.evaluate(() => localStorage.length + sessionStorage.length)) === 0,
+      (await pg.evaluate(
+        () =>
+          Object.keys(localStorage).filter((k) => k !== 'time-rider.records.v1').length +
+          sessionStorage.length,
+      )) === 0,
       'how to play stores nothing',
     );
     await pg.close();
@@ -1553,7 +1719,7 @@ async function run() {
   );
   check(wide.decel, '844x390: Decelerate stays inside the screen');
   check(wide.canvas, 'the hook names the scene canvas');
-  for (const el of await mobile.locator('button').all()) {
+  for (const el of await mobile.locator('button:visible').all()) {
     const rect = await boxOf(el);
     check(
       rect.width >= 44 && rect.height >= 44,
@@ -1570,6 +1736,11 @@ async function run() {
   // A story scene on the phone: text at least 14 px, answers at least 44 px, in both orientations.
   await mobile.setViewportSize({ width: 390, height: 844 });
   await mobile.clock.runFor(100);
+  // #117: the "How it works" words stay visible on phones (only the decorative arrow goes).
+  check(
+    await mobile.locator('[data-i18n="about"]').isVisible(),
+    '390x844 the How it works link keeps its words',
+  );
   await mobile.locator('#story').scrollIntoViewIfNeeded();
   await mobile.locator('#story').tap();
   await mobile.locator('#story-scene').scrollIntoViewIfNeeded();
@@ -1592,43 +1763,22 @@ async function run() {
       await mobile.locator('body').evaluate((el) => el.scrollWidth <= innerWidth),
       `${w}x${h} story has no overflow`,
     );
-    // #117: the "How it works" words stay visible on phones (only the decorative arrow goes).
+    // While a scene covers an upright phone, How to play takes the place of the link in the bar (#169).
     check(
-      await mobile.locator('[data-i18n="about"]').isVisible(),
-      `${w}x${h} the How it works link keeps its words`,
+      await mobile.locator(w < 481 ? '#help' : '[data-i18n="about"]').isVisible(),
+      `${w}x${h} the bar over a scene keeps ${w < 481 ? 'How to play' : 'the words of How it works'}`,
     );
     // #121: the corner meter's unit keeps 14 px on phones too (a bare <small> shrinks to 14 / 1.2).
     const unit = await mobile.evaluate(() =>
       parseFloat(getComputedStyle(document.querySelector('#meter-ly') ?? document.body).fontSize),
     );
     check(unit >= 14, `${w}x${h} the corner meter's unit is ${unit}px`);
-    // #113: words hidden under the pinned choices are marked with the cue; read to the end, the mark goes and the
-    // last line sits above the choices.
-    const more = await mobile.evaluate(() => {
-      const box = /** @type {HTMLElement} */ (document.getElementById('story-scene'));
-      const options = /** @type {HTMLElement} */ (document.getElementById('story-options'));
-      const before = {
-        hidden: box.scrollHeight - box.clientHeight,
-        more: box.classList.contains('more'),
-        cue: getComputedStyle(options, '::before').content,
-      };
-      box.scrollTop = box.scrollHeight;
-      box.dispatchEvent(new Event('scroll'));
-      const last = document.getElementById('story-text')?.lastElementChild?.getBoundingClientRect();
-      const after = {
-        more: box.classList.contains('more'),
-        gap: Math.round(options.getBoundingClientRect().top - (last?.bottom ?? 0)),
-      };
-      box.scrollTop = 0;
-      box.dispatchEvent(new Event('scroll'));
-      return { before, after };
+    // #169: one page at a time, nothing hidden under the choices (this replaces the cue of #113).
+    const hidden = await mobile.evaluate(() => {
+      const text = document.getElementById('story-text');
+      return text ? text.scrollHeight - text.clientHeight : -1;
     });
-    check(
-      (more.before.hidden <= 4 || (more.before.more && more.before.cue.includes('More below'))) &&
-        !more.after.more &&
-        more.after.gap >= 0,
-      `${w}x${h} hidden story words are marked and readable to the end (${JSON.stringify(more)})`,
-    );
+    check(hidden >= 0 && hidden <= 1, `${w}x${h} no story words are hidden (${hidden}px)`);
     if (w === 390) {
       await mobile.locator('#story-scene').scrollIntoViewIfNeeded();
       await capture(mobile, 'story-mobile');

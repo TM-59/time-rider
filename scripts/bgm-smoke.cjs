@@ -116,7 +116,8 @@ async function main() {
     await page.waitForFunction(() => window.rrView?.snapshot?.sceneId === 'pad');
     const s0 = await audible('story');
     assert.equal(s0.cue.gain, 0.7);
-    await page.click('#story-options button');
+    await page.click('#story-options .skip');
+    await page.click('#story-options .answer');
     await page.waitForFunction(() => window.rrView?.snapshot?.sceneId === null);
     // a short burn starts the leg (the rocket then coasts slowly, far from the next scene)
     await page.keyboard.down('w');
