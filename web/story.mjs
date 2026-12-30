@@ -128,7 +128,7 @@ export const UI = {
 /** @typedef {[Who, Words] | [Who, Words, 'calibrated' | 'uncalibrated']} Line */
 /**
  * A scene of the story; `endings` replaces the lines at Home (one list per ending).
- * @typedef {{id: string, title: Words, heavy?: boolean, lines?: Line[], endings?: Words[][], note?: Words, options: Words[]}} Scene
+ * @typedef {{id: string, title: Words, heavy?: boolean, lines?: Line[], endings?: Line[][], note?: Words, options: Words[]}} Scene
  */
 /** @type {Scene[]} */
 export const SCENES = [
@@ -154,7 +154,7 @@ export const SCENES = [
         'oren',
         {
           en: 'Burn to half. Turn. Burn to nothing. I will range you every year. When I say turn, turn.',
-          ja: '半分まで噴かす。反転。止まるまで噴かす。毎年こっちから測距する。おれが反転と言ったら、反転しろ。',
+          ja: '半分まで噴かす。反転。止まるまで噴かす。毎年こっちから距離を測る。おれが反転と言ったら、反転しろ。',
         },
       ],
       ['vela', { en: "And if I can't hear you?", ja: '聞こえなかったら?' }],
@@ -180,22 +180,25 @@ export const SCENES = [
         'hask',
         {
           en: "Kestrel Post to the courier. The greenhouse died in the frost. We're on half rations until your seed stock lands. Every year you save is a year of half rations we don't eat.",
-          ja: 'ケストレル基地から運び屋へ。温室は霜で全滅した。種が届くまで配給は半分だ。お前が一年縮めれば、半分の配給が一年減る。',
+          ja: 'ケストレル基地から運び屋へ。温室は霜で全滅した。種が届くまで配給は半分だ。お前が一年縮めれば、配給半分の暮らしが一年短くなる。',
         },
       ],
       [
         'oren',
         {
           en: "Vela, the dust lane past the Depot has thickened. Hold at the Gate and I'll calibrate your readout. One pulse there and back. From where you are that's a light round trip. It costs what it costs.",
-          ja: 'ヴェラ、補給所の先の塵の帯が濃くなってる。ゲートで待てば、表示を較正してやれる。往復一回の信号だ。そこからだと光の往復ぶんかかる。かかるものはかかる。',
+          ja: 'ヴェラ、補給所の先の塵の帯が濃くなってる。ゲートで待てば、表示を較正してやれる。信号を一回、往復させる。そこからだと、光が往復するだけの時間がかかる。こればかりは縮められない。',
         },
       ],
-      ['vela', { en: "Hask's people are hungry now.", ja: 'ハスクのところは、いま飢えてる。' }],
+      [
+        'vela',
+        { en: "Hask's people are hungry now.", ja: 'ハスクたちは、いまおなかを空かせてる。' },
+      ],
       [
         'oren',
         {
           en: "And you'll be blind in the dust. Pick one.",
-          ja: 'で、お前は塵の中で目隠しになる。どっちか選べ。',
+          ja: 'だが行けば、お前は塵の中で目隠しだ。どっちか選べ。',
         },
       ],
     ],
@@ -245,21 +248,21 @@ export const SCENES = [
         'vela',
         {
           en: "Oren. The charts said this lane was clear. It isn't clear. It's hissing on the hull.",
-          ja: 'オレン。海図では、この航路は空いてるはずだった。空いてない。船体で砂が鳴ってる。',
+          ja: 'オレン。海図では、この航路に塵はないはずだった。でも、ある。船体にざらざら当たってる。',
         },
       ],
       [
         'oren',
         {
           en: "The charts were made from Earth. Thirty years of light late. Nobody's been out to look.",
-          ja: '海図は地球で作ったものだ。光で三十年遅れてる。誰も見に行っていない。',
+          ja: '海図は地球で作ったものだ。光が届くまでの三十年ぶん、古い。誰も見に行っていない。',
         },
       ],
       [
         'vela',
         {
           en: 'Then why did we trust them? Why am I out here on a guess?',
-          ja: 'じゃあ、なんで信じたの。なんで私は推測の上を飛んでるの。',
+          ja: 'じゃあ、なんで信じたの。なんで私は、推測だけを頼りに飛んでるの。',
         },
       ],
       [
@@ -319,14 +322,14 @@ export const SCENES = [
         'oren',
         {
           en: "For me that was three winters ago. For you it's... I don't know what it is for you. This morning, maybe.",
-          ja: 'おれには三度前の冬のことだ。お前には……お前にはいつのことになるのか、わからない。今朝くらいか。',
+          ja: 'おれにとっては、三つ前の冬のことだ。お前には……お前にとっていつのことになるのか、わからない。今朝くらいか。',
         },
       ],
       [
         'hask',
         {
           en: "Our tanker's coming in from the ice field. Wait for it and you fly home full. It's a long wait. Or go now, on what we've got.",
-          ja: 'うちのタンカーが氷原から戻ってくる。待てば満タンで帰れる。長く待つ。それとも、いまある分で行くか。',
+          ja: 'うちのタンカーが氷原から戻ってくる。待てば満タンで帰れる。ただし、長く待つことになる。それとも、いまある分だけで行くか。',
         },
       ],
     ],
@@ -384,40 +387,106 @@ export const SCENES = [
     endings: [
       // 0: waited for the tanker at Kestrel
       [
-        {
-          en: 'You come down on the pad at last, later than you meant to. The dish mast is dark. The window lamp is not.',
-          ja: 'ようやく発射台に降りる。思っていたより遅くなった。アンテナの柱は暗い。窓のランプは暗くない。',
-        },
-        {
-          en: 'Oren is at the pad in her coat. He is older than you now, and he says so before he says hello.',
-          ja: 'オレンが母さんのコートを着て発射台にいる。いまは彼のほうが年上で、こんにちはより先にそれを言う。',
-        },
-        {
-          en: "Mum's watch, in your pocket, has lost exactly the years you weren't here. You hand it to him slow.",
-          ja: 'ポケットの母さんの時計は、あなたがいなかった年月のぶんだけ遅れている。遅れたまま、彼に渡す。',
-        },
+        [
+          '',
+          {
+            en: 'You come down on the pad at last, later than you meant to. The dish mast is dark. The window lamp is not.',
+            ja: 'ようやく発射台に降りる。思っていたより遅くなった。アンテナの柱に明かりはない。窓のランプは、まだ点いている。',
+          },
+        ],
+        [
+          '',
+          {
+            en: 'Oren is at the pad in her coat. He is older than you now, and he says so before he says hello.',
+            ja: 'オレンが母さんのコートを着て発射台にいる。いまは彼のほうが年上で、挨拶より先にそのことを言う。',
+          },
+        ],
+        [
+          '',
+          {
+            en: "Mum's watch, in your pocket, has lost exactly the years you weren't here. You hand it to him slow.",
+            ja: 'ポケットの母さんの時計は、あなたがいなかった年月のぶんだけ遅れている。遅れたまま、彼に渡す。',
+          },
+        ],
       ],
       // 1: turned for home at once
       [
-        {
-          en: 'You come in on fumes, a long time before anyone planned for. Nobody is on the pad.',
-          ja: '燃料をほとんど使い切って、誰の予定よりずっと早く帰り着く。発射台には誰もいない。',
-        },
-        {
-          en: 'Then Oren comes running across the field with his glasses in his hand, shouting your name as if the dish could still carry it.',
-          ja: 'それから、オレンが眼鏡を手に持って野原を走ってくる。アンテナがまだ届けてくれるかのように、あなたの名前を叫びながら。',
-        },
-        {
-          en: 'You give him the watch. He holds it to his ear the way she used to and listens to it count out of step with his.',
-          ja: 'あなたは時計を渡す。彼は母さんがしていたように耳に当て、自分の時計とずれて刻む音を聞く。',
-        },
+        [
+          '',
+          {
+            en: 'You come in on fumes, a long time before anyone planned for. Nobody is on the pad.',
+            ja: '燃料をほとんど使い切って、誰の予定よりずっと早く帰り着く。発射台には誰もいない。',
+          },
+        ],
+        [
+          '',
+          {
+            en: 'Then Oren comes running across the field with his glasses in his hand, shouting your name as if the dish could still carry it.',
+            ja: 'それから、オレンが眼鏡を手に持って野原を走ってくる。アンテナがまだ届けてくれるかのように、あなたの名前を叫びながら。',
+          },
+        ],
+        [
+          '',
+          {
+            en: 'You give him the watch. He holds it to his ear the way she used to and listens to it count out of step with his.',
+            ja: 'あなたは時計を渡す。彼は母さんがしていたように耳に当て、自分の時計とずれて刻む音を聞く。',
+          },
+        ],
       ],
     ],
     options: [{ en: 'Fly it again', ja: 'もう一度飛ぶ' }],
   },
 ];
 
+/**
+ * The words of the reading panel itself (web/story-view.mjs).
+ * @type {Record<'en' | 'ja', Record<string, string>>}
+ */
+export const PANEL = {
+  en: {
+    'sc-next': 'Next',
+    'sc-skip': 'Skip to the end',
+    'sc-log': 'Log',
+    'sc-log-close': 'Close the log',
+    'sc-wire': 'on the dish',
+    'sc-note': 'How it works',
+  },
+  ja: {
+    'sc-next': '次へ',
+    'sc-skip': '最後まで飛ばす',
+    'sc-log': '履歴',
+    'sc-log-close': '履歴を閉じる',
+    'sc-wire': '通信の声',
+    'sc-note': 'しくみ',
+  },
+};
+
+/** @type {Record<'en' | 'ja', Record<string, string>>} */
 export const NAMES = {
   en: { oren: 'Oren', vela: 'Vela', hask: 'Hask' },
   ja: { oren: 'オレン', vela: 'ヴェラ', hask: 'ハスク' },
 };
+
+/**
+ * Who speaks, on which side of the panel (the same in every scene), and the scenes where they stand before you: Oren
+ * and Hask are voices on the dish everywhere else. Vela is you.
+ * @type {Record<string, import('./voices.mjs').Cast>}
+ */
+export const CAST = {
+  vela: { side: 'left', here: null },
+  oren: { side: 'right', here: ['pad'] },
+  hask: { side: 'right', here: ['star'] },
+};
+
+/**
+ * The lines of a scene on this path through the trip.
+ * @param {Scene} scene
+ * @param {{ ending: number, calibrated: number }} path the C values of the trip
+ * @returns {Line[]}
+ */
+export function linesOf(scene, { ending, calibrated }) {
+  if (scene.endings) return scene.endings[ending === 0 ? 0 : 1];
+  return (scene.lines ?? []).filter(
+    ([, , when]) => !when || (when === 'calibrated') === Boolean(calibrated),
+  );
+}
